@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <!-- What shows in the browser tab and in search results -->
+  <title>S3-Glucose Display — coming soon</title>
+  <meta name="description" content="A compact, open-source CGM display for your desk or pocket, built on an ESP32-S3 touchscreen. Works with Dexcom, FreeStyle Libre and Nightscout.">
+
+  <!-- What shows when the link is shared in a text or on social media -->
+  <meta property="og:title"       content="S3-Glucose Display — coming soon">
+  <meta property="og:description" content="A compact, open-source CGM display for your desk or pocket, built on an ESP32-S3 touchscreen.">
+  <meta property="og:image"       content="https://hobbyhub.dev/s3-glucose-display/img/og-s3-glucose.png">
+  <meta property="og:url"         content="https://hobbyhub.dev/s3-glucose-display/">
+  <meta name="twitter:card"       content="summary_large_image">
+
+  <!-- Look and feel -->
+  <meta name="theme-color" content="#000000">
+  <link rel="icon"       href="/assets/icons/glucose-display.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preload"    href="/assets/BebasNeue-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+
+<body>
+
+  <!-- The three red frame lines around the edge of the screen -->
+  <div class="frame" aria-hidden="true"><i></i><i></i><i></i></div>
+
+
+  <!-- Header -->
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="/"><img src="/assets/hobbyhub-logo.svg" alt="" width="34" height="34">HOBBY<span>HUB</span></a>
+
+      <nav class="links">
+        <a href="/#projects">Projects</a>
+        <a href="/devlog/">Devlog</a>
+        <a href="/#about">About</a>
+        <a href="https://github.com/michaeldccontent" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ====================================================================
+         S3-GLUCOSE DISPLAY · COMING SOON
+         Sections: 1. Hero (screens fading through)  2. Screens  3. What it does
+                   4. Works with  5. Setup  6. Where it's at  7. Safety note
+         Images live in /s3-glucose-display/img/
+         ==================================================================== -->
+
+    <!-- 1. HERO -->
+    <div class="wrap">
+      <section class="device-hero" aria-label="S3-Glucose Display">
+
+        <div>
+          <!-- four screens that fade into each other (CSS only, section 24) -->
+          <div class="screen-cycle" role="img" aria-label="The round display showing glucose readings: in range, rising, a low alert, and everyone at once">
+            <img src="img/in-range.webp"   width="720" height="720" alt="">
+            <img src="img/rising.webp"     width="720" height="720" alt="">
+            <img src="img/urgent-low.webp" width="720" height="720" alt="">
+            <img src="img/everyone.webp"   width="720" height="720" alt="">
+          </div>
+          <p class="device-note">SCREENS FROM THE FIRMWARE · FINAL DESIGN MAY CHANGE</p>
+        </div>
+
+        <div>
+          <p class="eyebrow">Coming soon · Hardware · Open source</p>
+          <h1>S3-GLUCOSE DISPLAY</h1>
+          <p class="lead" style="margin:16px 0 28px">
+            A compact, open-source CGM display for your desk or pocket, built on an ESP32-S3
+            touchscreen. Glance over and see your glucose without unlocking your phone.
+          </p>
+          <div class="btns">
+            <a class="btn primary" href="#screens">See the screens</a>
+            <a class="btn ghost"   href="#progress">Where it's at</a>
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+    <hr class="line">
+
+
+    <!-- 2. SCREENS -->
+    <section id="screens">
+      <div class="wrap">
+
+        <div class="section-head">
+          <h2>THE SCREENS</h2>
+          <p class="lead" style="margin:0">A 1.75" round AMOLED. True blacks, big numbers, readable from across the room.</p>
+        </div>
+
+        <div class="rounds">
+          <figure>
+            <img src="img/in-range.webp" width="720" height="720" loading="lazy" alt="124 mg/dL in green with a flat arrow, +2 since the last reading, 2 minutes ago, and a 3-hour graph">
+            <figcaption>IN RANGE<span>Big number, trend arrow, change and how fresh it is.</span></figcaption>
+          </figure>
+          <figure>
+            <img src="img/rising.webp" width="720" height="720" loading="lazy" alt="212 mg/dL in amber with a rising arrow">
+            <figcaption>RISING HIGH<span>Colors follow your own ranges.</span></figcaption>
+          </figure>
+          <figure>
+            <img src="img/urgent-low.webp" width="720" height="720" loading="lazy" alt="52 mg/dL in red with a red glow around the edge and Tap to snooze">
+            <figcaption>LOW ALERT<span>A red glow and a sound. Tap to snooze.</span></figcaption>
+          </figure>
+          <figure>
+            <img src="img/everyone.webp" width="720" height="720" loading="lazy" alt="Four people's readings at once: Mom, Sam, Joe and Ava">
+            <figcaption>EVERYONE AT ONCE<span>Follow up to 6 people. Swipe or see them all.</span></figcaption>
+          </figure>
+          <figure>
+            <img src="img/no-data.webp" width="720" height="720" loading="lazy" alt="A grey reading with No recent data, 18 minutes ago">
+            <figcaption>NO RECENT DATA<span>Goes grey so an old number never looks current.</span></figcaption>
+          </figure>
+          <figure>
+            <img src="img/first-start.webp" width="720" height="720" loading="lazy" alt="A QR code with Scan with your phone camera">
+            <figcaption>FIRST START<span>Scan the QR code and set it up from your phone.</span></figcaption>
+          </figure>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- 3. WHAT IT DOES -->
+    <section id="what">
+      <div class="wrap">
+
+        <div class="section-head">
+          <h2>WHAT IT DOES</h2>
+          <p class="lead" style="margin:0">The things you'd want from a glucose display, and nothing you wouldn't.</p>
+        </div>
+
+        <div class="features">
+          <div class="feat">
+            <h3>READINGS <b>AT A GLANCE</b></h3>
+            <p>The latest number, trend arrow, change since the last reading, minutes ago and a 3-hour graph.</p>
+          </div>
+          <div class="feat">
+            <h3>UP TO <b>6 PEOPLE</b></h3>
+            <p>Follow a child, a partner and a parent on one screen. Swipe between them, auto-rotate, or see everyone at once.</p>
+          </div>
+          <div class="feat">
+            <h3>REAL <b>ALERTS</b></h3>
+            <p>Urgent low, low, high and no recent data, through the built-in speaker. Snooze from the screen or your phone.</p>
+          </div>
+          <div class="feat">
+            <h3>KIND AT <b>NIGHT</b></h3>
+            <p>Dims, or turns the screen off, on your schedule. An alert or a tap wakes it.</p>
+          </div>
+          <div class="feat">
+            <h3>NO APP <b>TO INSTALL</b></h3>
+            <p>Set up and change everything from your phone's browser. Your logins stay on the device.</p>
+          </div>
+          <div class="feat">
+            <h3>OPEN <b>SOURCE</b></h3>
+            <p>Free firmware for the Waveshare ESP32-S3 round AMOLED. Build your own, or pick one up ready to go.</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- 4. WORKS WITH -->
+    <section id="sensors">
+      <div class="wrap">
+
+        <div class="section-head">
+          <h2>WORKS WITH</h2>
+          <p class="lead" style="margin:0">The same sensors people already use, through their own sharing services.</p>
+        </div>
+
+        <div class="features">
+          <div class="feat">
+            <h3><b>DEXCOM</b></h3>
+            <p>G6, G7, ONE and ONE+, directly through Dexcom Share.</p>
+          </div>
+          <div class="feat">
+            <h3><b>FREESTYLE LIBRE</b></h3>
+            <p>Libre 2, 2 Plus, 3 and 3 Plus, directly through LibreLinkUp.</p>
+          </div>
+          <div class="feat">
+            <h3><b>NIGHTSCOUT</b></h3>
+            <p>Eversense, Medtronic, Omnipod 5, Loop, Tandem, xDrip+, AAPS and anything else Nightscout supports.</p>
+          </div>
+        </div>
+        <p class="hint-line">mg/dL or mmol/L · Your time zone is picked up from your phone</p>
+
+      </div>
+    </section>
+
+
+    <!-- 5. SETUP -->
+    <section id="setup">
+      <div class="wrap">
+
+        <div class="section-head">
+          <h2>SET UP IN TWO MINUTES</h2>
+          <p class="lead" style="margin:0">All from your phone. No cables, no computer, no account with us.</p>
+        </div>
+
+        <div class="setup-steps">
+          <figure>
+            <span class="num">1</span>
+            <img src="img/first-start.webp" class="shot-round" width="720" height="720" loading="lazy" alt="The display showing a QR code">
+            <figcaption>SCAN<span>Turn it on and scan the QR code with your phone camera.</span></figcaption>
+          </figure>
+          <figure>
+            <span class="num">2</span>
+            <img src="img/phone-setup.jpg" class="shot-phone" width="540" height="1168" loading="lazy" alt="The setup page on a phone: pick your Wi-Fi and whose readings to show">
+            <figcaption>CHOOSE<span>Pick your Wi-Fi, then whose readings to show and sign in.</span></figcaption>
+          </figure>
+          <figure>
+            <span class="num">3</span>
+            <img src="img/phone-connected.jpg" class="shot-phone" width="540" height="1168" loading="lazy" alt="The phone showing Connecting">
+            <figcaption>DONE<span>It joins your Wi-Fi, and the first reading shows within a minute.</span></figcaption>
+          </figure>
+        </div>
+        <p class="hint-line">Changing settings later needs a code shown on the display, so no one else on your Wi-Fi can change them.</p>
+
+      </div>
+    </section>
+
+
+    <!-- 6. WHERE IT'S AT
+         class="done" = finished · class="now" = working on it · no class = next -->
+    <section id="progress">
+      <div class="wrap">
+
+        <div class="section-head">
+          <h2>WHERE IT'S AT</h2>
+          <p class="lead" style="margin:0">No release date yet. Follow along in the <a href="/devlog/">devlog</a>.</p>
+        </div>
+
+        <ol class="progress">
+          <li class="done"><span class="mark"></span><div><b>Screens designed</b>Readings, graph, alerts, everyone at once, and phone setup.</div></li>
+          <li class="done"><span class="mark"></span><div><b>Firmware written</b>Dexcom, Libre and Nightscout, alerts, Wi-Fi setup by QR code, and updates without a cable.</div></li>
+          <li class="now"><span class="mark"></span><div><b>Testing on the real device</b>Flashing it and living with it day to day.</div></li>
+          <li><span class="mark"></span><div><b>Open-source release</b>The code and a build guide on GitHub so you can make your own.</div></li>
+          <li><span class="mark"></span><div><b>Ready-made units</b>A small first batch for people who'd rather not build one.</div></li>
+        </ol>
+
+      </div>
+    </section>
+
+
+    <!-- 7. SAFETY NOTE -->
+    <section>
+      <div class="wrap">
+        <p class="note-box">
+          <b>A secondary display, not a medical device.</b>
+          Don't use it to make treatment decisions. Always confirm with your CGM app or a meter.
+          Dexcom, FreeStyle Libre, LibreLinkUp and Nightscout are trademarks of their owners;
+          this project isn't affiliated with them.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="wrap">
+      <div>
+        <div class="display">HOBBYHUB</div>
+        Things I build for fun. No ads, no tracking, just projects.
+      </div>
+      <div>
+        Made by Michael ·
+        <a href="/devlog/">Devlog</a> ·
+        <a href="https://github.com/michaeldccontent" rel="noopener">GitHub</a> ·
+        <a href="https://github.com/michaeldccontent/projecthub/issues/new" rel="noopener">Say hi / feedback</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
