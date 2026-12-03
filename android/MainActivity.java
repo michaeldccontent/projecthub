@@ -7,13 +7,17 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.view.WindowManager;
-import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
-import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -30,22 +34,28 @@ public final class MainActivity extends Activity {
     private static final String ASSET_ORIGIN = "https://" + ASSET_HOST;
     private static final String APP_PATH = "/neuro-box/app/";
     private static final int LOCATION_REQUEST = 1;
-    private GeolocationPermissions.Callback locationCallback;
-    private String locationOrigin;
+    private WebView webView;
+    private boolean locating;
+    private LocationManager locationManager;
+    private LocationListener locationListener;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final Runnable locationTimeout = new Runnable() {
+        @Override public void run() { finishWeatherLocation(null, "timeout"); }
+    };
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        WebView webView = new WebView(this);
+        webView = new WebView(this);
         webView.setBackgroundColor(Color.BLACK);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
-        settings.setGeolocationEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         webView.addJavascriptInterface(new Haptics(), "NeuroBoxHaptics");
+        webView.addJavascriptInterface(new WeatherLocation(), "NeuroBoxWeather");
         webView.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(
                     WebView view, WebResourceRequest request) {
@@ -79,37 +89,97 @@ public final class MainActivity extends Activity {
                 return true;
             }
         });
-        webView.setWebChromeClient(new WebChromeClient() {
-            @Override public void onGeolocationPermissionsShowPrompt(
-                    String origin, GeolocationPermissions.Callback callback) {
-                if (!ASSET_ORIGIN.equals(origin) && !(ASSET_ORIGIN + "/").equals(origin)) {
-                    callback.invoke(origin, false, false);
-                } else if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
-                        == PackageManager.PERMISSION_GRANTED) {
-                    callback.invoke(origin, true, false);
-                } else if (locationCallback == null) {
-                    locationCallback = callback;
-                    locationOrigin = origin;
-                    requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION}, LOCATION_REQUEST);
-                } else {
-                    callback.invoke(origin, false, false);
-                }
-            }
-        });
         setContentView(webView);
         webView.loadUrl(ASSET_ORIGIN + APP_PATH);
     }
 
     @Override public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(request, permissions, results);
-        if (request == LOCATION_REQUEST && locationCallback != null) {
-            GeolocationPermissions.Callback callback = locationCallback;
-            String origin = locationOrigin;
-            locationCallback = null;
-            locationOrigin = null;
-            callback.invoke(origin,
-                    results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED, false);
+        if (request == LOCATION_REQUEST && locating) {
+            if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
+                findWeatherLocation();
+            } else {
+                finishWeatherLocation(null, "denied");
+            }
         }
+    }
+
+    public final class WeatherLocation {
+        @JavascriptInterface public void locate() {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    if (locating || isFinishing() || !hasWindowFocus()) return;
+                    locating = true;
+                    if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
+                            == PackageManager.PERMISSION_GRANTED) {
+                        findWeatherLocation();
+                    } else {
+                        requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION}, LOCATION_REQUEST);
+                    }
+                }
+            });
+        }
+    }
+
+    private void findWeatherLocation() {
+        locationManager = getSystemService(LocationManager.class);
+        if (locationManager == null) {
+            finishWeatherLocation(null, "unavailable");
+            return;
+        }
+        Location recent = null;
+        boolean activeProvider = false;
+        locationListener = new LocationListener() {
+            @Override public void onLocationChanged(Location location) {
+                finishWeatherLocation(location, "");
+            }
+            @Override public void onProviderEnabled(String provider) {}
+            @Override public void onProviderDisabled(String provider) {}
+            @Override public void onStatusChanged(String provider, int status, Bundle extras) {}
+        };
+        for (String provider : locationManager.getProviders(true)) {
+            if (!LocationManager.NETWORK_PROVIDER.equals(provider) && !"fused".equals(provider)) continue;
+            try {
+                Location cached = locationManager.getLastKnownLocation(provider);
+                if (cached != null &&
+                        SystemClock.elapsedRealtimeNanos() - cached.getElapsedRealtimeNanos() <= 600_000_000_000L &&
+                        (recent == null || cached.getElapsedRealtimeNanos() > recent.getElapsedRealtimeNanos())) {
+                    recent = cached;
+                }
+                locationManager.requestLocationUpdates(provider, 0L, 0f, locationListener, Looper.getMainLooper());
+                activeProvider = true;
+            } catch (IllegalArgumentException | SecurityException ignored) {}
+        }
+        if (recent != null) {
+            finishWeatherLocation(recent, "");
+        } else if (activeProvider) {
+            mainHandler.postDelayed(locationTimeout, 20000);
+        } else {
+            finishWeatherLocation(null, "unavailable");
+        }
+    }
+
+    private void clearWeatherLocation() {
+        locating = false;
+        mainHandler.removeCallbacks(locationTimeout);
+        if (locationManager != null && locationListener != null) {
+            locationManager.removeUpdates(locationListener);
+        }
+        locationListener = null;
+    }
+
+    private void finishWeatherLocation(Location location, String error) {
+        if (!locating) return;
+        clearWeatherLocation();
+        String result = location == null
+                ? "null,null," + org.json.JSONObject.quote(error)
+                : location.getLatitude() + "," + location.getLongitude() + ",null";
+        webView.evaluateJavascript("window.neuroBoxWeatherResult(" + result + ")", null);
+    }
+
+    @Override protected void onDestroy() {
+        clearWeatherLocation();
+        super.onDestroy();
     }
 
     public final class Haptics {
