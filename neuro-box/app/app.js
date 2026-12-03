@@ -1289,17 +1289,12 @@
   var activityPicker = document.getElementById("activity-picker");
   var stage = document.getElementById("stage");
   var focusStatus = document.getElementById("focus-status");
-  var toyShelf = document.getElementById("toy-shelf");
-  var toysDialog = document.getElementById("toys-dialog");
   var cityButton = document.getElementById("city-button");
   var cityDialog = document.getElementById("city-dialog");
   var cityResults = document.getElementById("city-results");
   var cityStatus = document.getElementById("city-status");
-  var favorites = [];
   var manualWeather = null;
   try {
-    var savedFavorites = JSON.parse(lsGet("neurobox_favorites", "[]"));
-    if (Array.isArray(savedFavorites)) favorites = savedFavorites.slice(0, 3);
     var savedCity = JSON.parse(lsGet("neurobox_weather_city", "null"));
     if (
       savedCity &&
@@ -1314,56 +1309,6 @@
     openNamed("Focus", C, HY.dock);
     openA.parent = "Mindfulness";
   });
-  toyShelf.addEventListener("click", function () {
-    lastIn = tnow();
-    drawToyShelf();
-    toysDialog.showModal();
-  });
-  function drawToyShelf() {
-    var shelf = document.getElementById("toy-favorites");
-    shelf.replaceChildren();
-    var choices = Array.from(activityPicker.options).filter(function (option) {
-      return (
-        option.value != "apps0" &&
-        option.value != "apps1" &&
-        activityAllowed(option.value)
-      );
-    });
-    for (var i = 0; i < 3; i++) {
-      addToySlot(shelf, choices, i);
-    }
-  }
-  function addToySlot(shelf, choices, index) {
-    var row = document.createElement("label");
-    row.append("Toy " + (index + 1));
-    var select = document.createElement("select");
-    select.add(new Option("Choose a toy", ""));
-    choices.forEach(function (choice) {
-      var option = new Option(choice.textContent, choice.value);
-      option.disabled =
-        favorites.includes(choice.value) && favorites[index] != choice.value;
-      select.add(option);
-    });
-    select.value = favorites[index] || "";
-    select.addEventListener("change", function () {
-      favorites[index] = select.value;
-      lsSet("neurobox_favorites", JSON.stringify(favorites));
-      drawToyShelf();
-      shelf.children[index].querySelector("select").focus();
-    });
-    row.append(select);
-    var play = document.createElement("button");
-    play.type = "button";
-    play.textContent = "Play";
-    play.disabled = !select.value;
-    play.addEventListener("click", function () {
-      toysDialog.close();
-      lastIn = tnow();
-      goPage(select.value);
-    });
-    row.append(play);
-    shelf.append(row);
-  }
   cityButton.addEventListener("click", function () {
     lastIn = tnow();
     cityStatus.textContent = manualWeather
@@ -1478,7 +1423,6 @@
       if (focusStatus.textContent != focusLabel)
         focusStatus.textContent = focusLabel;
     }
-    if (toyShelf.hidden == showWeather) toyShelf.hidden = !showWeather;
     var weatherPanel = ready && !OV && openA && openA.n == "Weather";
     cityButton.parentElement.classList.toggle("in-weather-panel", !!weatherPanel);
     var showCity =
