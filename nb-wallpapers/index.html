@@ -585,12 +585,12 @@ const sk=()=>1, spOn=()=>false, breath=()=>.5+.5*Math.sin(now*TAU/6.5);
   }function drawFrame(){
     var b = breath(),
       gl = 0;
-    x.lineWidth = 1.8;
+    x.lineWidth = 2.2;
     for (var i = 0; i < 3; i++) {
       x.strokeStyle = ACC;
       x.globalAlpha = Math.max(
         0.05,
-        0.16 + 0.14 * b - i * 0.04 + gl + rippleGlow(i),
+        0.27 + 0.15 * b - i * 0.045 + gl + rippleGlow(i),
       );
       rippleRR(18 + i * 14 - b * 4, i);
       x.stroke();
