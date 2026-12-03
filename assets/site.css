@@ -1376,3 +1376,114 @@ footer a:hover {
 .faq-list details p {
   margin: 0 0 16px;
 }
+
+/* HobbyHub's localized Weather Desk */
+.hub-weather {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 18px 32px;
+  padding: clamp(18px, 4vw, 40px);
+  border: 1px solid #773039;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #281416, #131013 68%);
+}
+
+.hub-weather h2 {
+  font-size: clamp(42px, 7vw, 64px);
+}
+
+.hub-weather p {
+  margin: 5px 0;
+}
+
+.hub-weather-controls {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.hub-weather button {
+  cursor: pointer;
+}
+
+.hub-weather button:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+
+.hub-weather [hidden] {
+  display: none !important;
+}
+
+#hub-weather-search {
+  width: 100%;
+}
+
+#hub-weather-search label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+#hub-weather-search div {
+  display: flex;
+  gap: 8px;
+}
+
+#hub-weather-search input,
+#hub-weather-search button,
+#hub-weather-choices button {
+  min-height: 44px;
+  border: 1px solid #90737d;
+  border-radius: 8px;
+  background: #151015;
+  color: white;
+  padding: 6px 10px;
+  font: inherit;
+}
+
+#hub-weather-search input {
+  flex: 1;
+  min-width: 0;
+}
+
+#hub-weather-choices {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+}
+
+#hub-weather-choices button {
+  text-align: left;
+}
+
+#hub-weather-status:empty {
+  display: none;
+}
+
+#hub-weather-reading {
+  font: clamp(36px, 7vw, 62px)/1 var(--display);
+}
+
+#hub-weather-take {
+  border-left: 2px solid var(--red);
+  padding-left: 12px;
+  margin-top: 12px;
+}
+
+#hub-weather-alert {
+  color: #ffc2c8;
+}
+
+.hub-weather-source {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@media (max-width: 640px) {
+  .hub-weather {
+    grid-template-columns: 1fr;
+  }
+}
