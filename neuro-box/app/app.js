@@ -1832,34 +1832,55 @@
     var h = +t.slice(11, 13);
     return (h % 12 || 12) + (h < 12 ? "AM" : "PM");
   }
-  function wxFetch() {
-    if (!wifi) return;
-    if (!navigator.geolocation) {
-      WX.st = "denied";
-      WX.err = "NO LOCATION ON THIS DEVICE";
+  function wxLocationError(code) {
+    WX.st = WX.temp != null ? "cached" : "denied";
+    WX.err =
+      code == "denied"
+        ? "Allow location in your device or browser settings."
+        : code == "unavailable"
+          ? "Turn on Location on your device and try again."
+          : "Location timed out. Try again with Wi-Fi or mobile data on.";
+  }
+  function wxLocationReady(lat, lon) {
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+      wxLocationError("unavailable");
       return;
     }
-    if (WX.st == "locating" || WX.st == "loading") return;
+    WX.lat = lat;
+    WX.lon = lon;
+    GPS.fix = 1;
+    wxGet();
+  }
+  window.neuroBoxWeatherResult = function (lat, lon, error) {
+    if (WX.st != "locating") return;
+    if (error) wxLocationError(error);
+    else wxLocationReady(lat, lon);
+  };
+  function wxFetch() {
+    if (!wifi || WX.st == "locating" || WX.st == "loading") return;
     WX.tt = Date.now();
     WX.st = "locating";
     WX.err = "";
+    if (!demo && window.NeuroBoxWeather) {
+      window.NeuroBoxWeather.locate();
+      return;
+    }
+    if (!navigator.geolocation) {
+      wxLocationError("unavailable");
+      return;
+    }
     navigator.geolocation.getCurrentPosition(
       function (pos) {
-        WX.lat = pos.coords.latitude;
-        WX.lon = pos.coords.longitude;
-        GPS.fix = 1;
         if (pos.coords.heading != null && (pos.coords.speed || 0) > 0.7) {
           GPS.h = pos.coords.heading;
           GPS.t = tnow();
         }
-        wxGet();
+        wxLocationReady(pos.coords.latitude, pos.coords.longitude);
       },
       function (e) {
-        WX.st = WX.temp != null ? "cached" : "denied";
-        WX.err =
-          e.code == 1
-            ? "Allow location in your device or browser settings."
-            : "Could not find your location.";
+        wxLocationError(
+          e.code == 1 ? "denied" : e.code == 2 ? "unavailable" : "timeout",
+        );
       },
       { maximumAge: 600000, timeout: 20000 },
     );
