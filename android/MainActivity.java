@@ -31,6 +31,7 @@ public final class MainActivity extends Activity {
     private static final String APP_PATH = "/neuro-box/app/";
     private static final int LOCATION_REQUEST = 1;
     private GeolocationPermissions.Callback locationCallback;
+    private String locationOrigin;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -81,13 +82,14 @@ public final class MainActivity extends Activity {
         webView.setWebChromeClient(new WebChromeClient() {
             @Override public void onGeolocationPermissionsShowPrompt(
                     String origin, GeolocationPermissions.Callback callback) {
-                if (!ASSET_ORIGIN.equals(origin)) {
+                if (!ASSET_ORIGIN.equals(origin) && !(ASSET_ORIGIN + "/").equals(origin)) {
                     callback.invoke(origin, false, false);
                 } else if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
                         == PackageManager.PERMISSION_GRANTED) {
                     callback.invoke(origin, true, false);
                 } else if (locationCallback == null) {
                     locationCallback = callback;
+                    locationOrigin = origin;
                     requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION}, LOCATION_REQUEST);
                 } else {
                     callback.invoke(origin, false, false);
@@ -101,9 +103,12 @@ public final class MainActivity extends Activity {
     @Override public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(request, permissions, results);
         if (request == LOCATION_REQUEST && locationCallback != null) {
-            locationCallback.invoke(ASSET_ORIGIN,
-                    results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED, false);
+            GeolocationPermissions.Callback callback = locationCallback;
+            String origin = locationOrigin;
             locationCallback = null;
+            locationOrigin = null;
+            callback.invoke(origin,
+                    results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED, false);
         }
     }
 
