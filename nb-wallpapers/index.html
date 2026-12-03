@@ -122,25 +122,24 @@ const sk=()=>1, spOn=()=>false, breath=()=>.5+.5*Math.sin(now*TAU/6.5);
     });
     if (FRP.length > 6) FRP.shift();
   }
-  function frpDisp(u, Lp, lag) {
-    var d = 0;
-    for (var r = 0; r < FRP.length; r++) {
-      var R = FRP[r],
-        a = now - R.t - lag;
-      if (a < 0) continue;
-      var du = Math.abs(u - R.u);
-      du = Math.min(du, 1 - du);
-      var s = du * Lp,
-        amp = R.A * Math.exp(-a * 1.5),
-        front = a * 380;
-      d += amp * Math.exp(-a * 5) * Math.exp(-(s * s) / (70 * 70));
-      d +=
-        amp *
-        0.8 *
-        Math.exp(-((s - front) * (s - front)) / (110 * 110)) *
-        Math.sin((s - front) / 26);
+  function rippleWaves(lag) {
+    return FRP.flatMap(({u,t,A}) => {
+      const age=now-t-lag;
+      if(age<0)return [];
+      const amplitude=A*Math.exp(-age*1.5);
+      return [{u, front:age*380, root:amplitude*Math.exp(-age*5), crest:amplitude*.8}];
+    });
+  }
+  function frpDisp(u,length,waves) {
+    let displacement=0;
+    for(const wave of waves){
+      const delta=Math.abs(u-wave.u);
+      const distance=Math.min(delta,1-delta)*length;
+      const front=distance-wave.front;
+      if(distance<280)displacement+=wave.root*Math.exp(-distance*distance/4900);
+      if(Math.abs(front)<440)displacement+=wave.crest*Math.exp(-front*front/12100)*Math.sin(front/26);
     }
-    return d;
+    return displacement;
   }
   function rippleGlow(i) {
     var g = VZ.k > 0.02 && spOn() ? 0.1 * VZ.k * bpmBeat() : 0;
@@ -159,7 +158,7 @@ const sk=()=>1, spOn=()=>false, breath=()=>.5+.5*Math.sin(now*TAU/6.5);
     var P = perim(ins),
       n = P.length,
       Lp = 2 * (W - 2 * ins) + 2 * (H - 2 * ins),
-      lag = ring * 0.06,
+      waves = rippleWaves(ring * 0.06),
       sc = 1 - ring * 0.18;
     x.beginPath();
     for (var i = 0; i < n; i += 2) {
@@ -170,12 +169,25 @@ const sk=()=>1, spOn=()=>false, breath=()=>.5+.5*Math.sin(now*TAU/6.5);
         tl = Math.hypot(tx, ty) || 1,
         nx = -ty / tl,
         ny = tx / tl,
-        d = frpDisp(i / (n - 1), Lp, lag) * sc,
+        d = frpDisp(i / (n - 1), Lp, waves) * sc,
         X = P[i][0] + nx * d,
         Y = P[i][1] + ny * d;
       i ? x.lineTo(X, Y) : x.moveTo(X, Y);
     }
     x.closePath();
+  }
+  const fireflySeeds=Array.from({length:26},(_,i)=>({
+    speed:.3*(1+rnd(i)), drift:i*7, depth:rnd(i+2)*.45, phase:i*3
+  }));
+  const grass=Array.from({length:86},(_,i)=>20+rnd(i*7)*55);
+  const fireflyStamp=document.createElement("canvas");
+  fireflyStamp.width=fireflyStamp.height=48;
+  {
+    const pen=fireflyStamp.getContext("2d");
+    pen.fillStyle="rgba(255,59,59,.25)";
+    pen.beginPath();pen.arc(24,24,22,0,TAU);pen.fill();
+    pen.fillStyle="#fff";
+    pen.beginPath();pen.arc(24,24,5.5,0,TAU);pen.fill();
   }
   function bgScene(k, lw) {
     lw = lw || 1;
@@ -521,25 +533,20 @@ const sk=()=>1, spOn=()=>false, breath=()=>.5+.5*Math.sin(now*TAU/6.5);
       x.stroke();
       x.lineWidth = 1.5 * lw;
       A(0.55);
-      for (X = 0; X <= 600; X += 7) {
-        var bh2 = 20 + rnd(X) * 55;
-        poly([
-          [X, G + 40],
-          [X + Math.sin(X + t * 1.2) * 6, G + 40 - bh2],
-        ]);
+      x.beginPath();
+      for(i=0;i<grass.length;i++){
+        const blade=i*7;
+        x.moveTo(blade,G+40);
+        x.lineTo(blade+Math.sin(blade+t*1.2)*6,G+40-grass[i]);
       }
-      for (i = 0; i < 26; i++) {
-        var ffx = 300 + Math.sin(t * 0.3 * (1 + rnd(i)) + i * 7) * 280,
-          ffy = G - 60 - rnd(i + 2) * H * 0.45 + Math.sin(t * 0.5 + i) * 30,
-          tw = 0.5 + 0.5 * Math.sin(t * 2 + i * 3);
-        A(0.25 * tw);
-        x.fillStyle = ACC;
-        circ(ffx, ffy, 10 * Math.sqrt(lw));
-        x.fill();
-        A(tw);
-        x.fillStyle = "#fff";
-        circ(ffx, ffy, 2.5 * Math.sqrt(lw));
-        x.fill();
+      x.stroke();
+      const size=22*Math.sqrt(lw);
+      for(i=0;i<fireflySeeds.length;i++){
+        const seed=fireflySeeds[i];
+        const flyX=300+Math.sin(t*seed.speed+seed.drift)*280;
+        const flyY=G-60-seed.depth*H+Math.sin(t*.5+i)*30;
+        A(.5+.5*Math.sin(t*2+seed.phase));
+        x.drawImage(fireflyStamp,flyX-size/2,flyY-size/2,size,size);
       }
       A(1);
     } else {
