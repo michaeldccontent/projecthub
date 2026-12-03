@@ -1,174 +1,248 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
 
-  <!-- What shows in the browser tab and in search results -->
-  <title>Neuro-Box S3 — coming soon</title>
-  <meta name="description" content="Neuro-Box S3 is a round, glowing fidget box with Pip living inside. No phone, no notifications. Follow along in the devlog.">
+    <!-- What shows in the browser tab and in search results -->
+    <title>Neuro-Box S3 — coming soon</title>
+    <meta
+      name="description"
+      content="Neuro-Box S3 is a round, glowing fidget box with Pip living inside. No phone, no notifications. Follow along in the devlog."
+    />
 
-  <!-- What shows when the link is shared in a text or on social media -->
-  <meta property="og:title"       content="Neuro-Box S3 — coming soon">
-  <meta property="og:description" content="Neuro-Box S3 is a round, glowing fidget box with Pip living inside. No phone, no notifications. Follow along in the devlog.">
-  <meta property="og:image"       content="https://hobbyhub.dev/neuro-box/img/og-neuro-box.png">
-  <meta property="og:url"         content="https://hobbyhub.dev/neuro-box-s3/">
-  <meta name="twitter:card"       content="summary_large_image">
+    <!-- What shows when the link is shared in a text or on social media -->
+    <meta property="og:title" content="Neuro-Box S3 — coming soon" />
+    <meta
+      property="og:description"
+      content="Neuro-Box S3 is a round, glowing fidget box with Pip living inside. No phone, no notifications. Follow along in the devlog."
+    />
+    <meta
+      property="og:image"
+      content="https://hobbyhub.dev/neuro-box/img/og-neuro-box.png"
+    />
+    <meta property="og:url" content="https://hobbyhub.dev/neuro-box-s3/" />
+    <meta name="twitter:card" content="summary_large_image" />
 
-  <!-- Look and feel -->
-  <meta name="theme-color" content="#000000">
-  <link rel="icon"       href="/assets/neuro-box.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-  <link rel="preload"    href="/assets/BebasNeue-Regular.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="/assets/site.css">
-</head>
+    <!-- Look and feel -->
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" href="/assets/neuro-box.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link
+      rel="preload"
+      href="/assets/BebasNeue-Regular.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/assets/site.css" />
+  </head>
 
-<body>
+  <body>
+    <!-- The three red frame lines around the edge of the screen -->
+    <div class="frame" aria-hidden="true"><i></i><i></i><i></i></div>
 
-  <!-- The three red frame lines around the edge of the screen -->
-  <div class="frame" aria-hidden="true"><i></i><i></i><i></i></div>
+    <!-- Header -->
+    <header class="top">
+      <div class="wrap">
+        <a class="brand" href="/"
+          ><img
+            src="/assets/hobbyhub-logo.svg"
+            alt=""
+            width="34"
+            height="34"
+          />HOBBY<span>HUB</span></a
+        >
 
+        <nav class="links">
+          <a href="/#projects">Projects</a>
+          <a href="/devlog/">Devlog</a>
+          <a href="/#about">About</a>
+          <a href="https://github.com/michaeldccontent" rel="noopener"
+            >GitHub</a
+          >
+        </nav>
+      </div>
+    </header>
 
-  <!-- Header -->
-  <header class="top">
-    <div class="wrap">
-      <a class="brand" href="/"><img src="/assets/hobbyhub-logo.svg" alt="" width="34" height="34">HOBBY<span>HUB</span></a>
-
-      <nav class="links">
-        <a href="/#projects">Projects</a>
-        <a href="/devlog/">Devlog</a>
-        <a href="/#about">About</a>
-        <a href="https://github.com/michaeldccontent" rel="noopener">GitHub</a>
-      </nav>
-    </div>
-  </header>
-
-  <main>
-
-    <!-- ====================================================================
+    <main>
+      <!-- ====================================================================
          NEURO-BOX S3 · COMING SOON
          Sections: 1. Hero (animated device)  2. What it is  3. Where it's at
                    4. Pricing note
          ==================================================================== -->
 
-    <!-- 1. HERO -->
-    <div class="wrap">
-      <section class="device-hero" aria-label="Neuro-Box S3">
-
-        <div>
-          <canvas id="s3" aria-label="Animated concept of the round Neuro-Box S3 screen, showing the clock, the sun, Pip's house, his plant and Pip walking in his yard"></canvas>
-          <p class="device-note">CONCEPT PREVIEW · FINAL DESIGN MAY CHANGE</p>
-        </div>
-
-        <div>
-          <p class="eyebrow">Coming soon · Hardware</p>
-          <h1>NEURO-BOX S3</h1>
-          <p class="lead" style="margin:16px 0 28px">
-            Neuro-Box on a round, glowing screen you can hold in your hand. A little fidget box
-            with Pip living inside, no phone needed and no notifications, ever.
-          </p>
-          <div class="btns">
-            <a class="btn primary" href="/neuro-box/app/">Try the free app</a>
-            <a class="btn ghost"   href="#progress">Where it's at</a>
-          </div>
-        </div>
-
-      </section>
-    </div>
-
-    <hr class="line">
-
-
-    <!-- 2. WHAT IT IS -->
-    <section id="what">
+      <!-- 1. HERO -->
       <div class="wrap">
+        <section class="device-hero" aria-label="Neuro-Box S3">
+          <div>
+            <canvas
+              id="s3"
+              aria-label="Animated concept of the round Neuro-Box S3 screen, showing the clock, the sun, Pip's house, his plant and Pip walking in his yard"
+            ></canvas>
+            <p class="device-note">CONCEPT PREVIEW · FINAL DESIGN MAY CHANGE</p>
+          </div>
 
-        <div class="section-head">
-          <h2>WHAT IT IS</h2>
-          <p class="lead" style="margin:0">Everything you like about the app, in a calm little object of its own.</p>
-        </div>
-
-        <div class="features">
-          <div class="feat">
-            <h3>A ROUND <b>AMOLED</b> SCREEN</h3>
-            <p>A 1.75" round touch screen with true blacks, so the red glow and Pip really pop.</p>
+          <div>
+            <p class="eyebrow">Coming soon · Hardware</p>
+            <h1>NEURO-BOX S3</h1>
+            <p class="lead" style="margin: 16px 0 28px">
+              Neuro-Box on a round, glowing screen you can hold in your hand. A
+              little fidget box with Pip living inside, no phone needed and no
+              notifications, ever.
+            </p>
+            <div class="btns">
+              <a class="btn primary" href="/neuro-box/app/">Try the free app</a>
+              <a class="btn ghost" href="#progress">Where it's at</a>
+            </div>
           </div>
-          <div class="feat">
-            <h3>REAL <b>TILT</b> &amp; TOUCH</h3>
-            <p>A built-in motion sensor: tilt it and the marble rolls, shake it and Pip gets dizzy.</p>
-          </div>
-          <div class="feat">
-            <h3>REAL <b>SOUND</b></h3>
-            <p>A built-in speaker for the brain-signal boot, fidget clicks and pops.</p>
-          </div>
-          <div class="feat">
-            <h3>PIP IN <b>YOUR HAND</b></h3>
-            <p>Pip, his yard and the live sky, on a screen that's always there on your desk or in your pocket.</p>
-          </div>
-          <div class="feat">
-            <h3>NO <b>DISTRACTIONS</b></h3>
-            <p>It's not a phone. No apps, no feeds, no notifications. Wi-Fi is only used for the time and your weather.</p>
-          </div>
-          <div class="feat">
-            <h3>BUILT ON <b>ESP32-S3</b></h3>
-            <p>Powered by a Waveshare ESP32-S3 board, the same one the original Neuro-Box design was made for.</p>
-          </div>
-        </div>
-
+        </section>
       </div>
-    </section>
 
+      <hr class="line" />
 
-    <!-- 3. WHERE IT'S AT
+      <!-- 2. WHAT IT IS -->
+      <section id="what">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>WHAT IT IS</h2>
+            <p class="lead" style="margin: 0">
+              Everything you like about the app, in a calm little object of its
+              own.
+            </p>
+          </div>
+
+          <div class="features">
+            <div class="feat">
+              <h3>A ROUND <b>AMOLED</b> SCREEN</h3>
+              <p>
+                A 1.75" round touch screen with true blacks, so the red glow and
+                Pip really pop.
+              </p>
+            </div>
+            <div class="feat">
+              <h3>REAL <b>TILT</b> &amp; TOUCH</h3>
+              <p>
+                A built-in motion sensor: tilt it and the marble rolls, shake it
+                and Pip gets dizzy.
+              </p>
+            </div>
+            <div class="feat">
+              <h3>REAL <b>SOUND</b></h3>
+              <p>
+                A built-in speaker for the brain-signal boot, fidget clicks and
+                pops.
+              </p>
+            </div>
+            <div class="feat">
+              <h3>PIP IN <b>YOUR HAND</b></h3>
+              <p>
+                Pip, his yard and the live sky, on a screen that's always there
+                on your desk or in your pocket.
+              </p>
+            </div>
+            <div class="feat">
+              <h3>NO <b>DISTRACTIONS</b></h3>
+              <p>
+                It's not a phone. No apps, no feeds, no notifications. Wi-Fi is
+                only used for the time and your weather.
+              </p>
+            </div>
+            <div class="feat">
+              <h3>BUILT ON <b>ESP32-S3</b></h3>
+              <p>
+                Powered by a Waveshare ESP32-S3 board, the same one the original
+                Neuro-Box design was made for.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. WHERE IT'S AT
          Update this list as the project moves along:
          class="done" = finished · class="now" = working on it · no class = next -->
-    <section id="progress">
-      <div class="wrap">
+      <section id="progress">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>WHERE IT'S AT</h2>
+            <p class="lead" style="margin: 0">
+              No release date yet. Follow along in the
+              <a href="/devlog/">devlog</a>.
+            </p>
+          </div>
 
-        <div class="section-head">
-          <h2>WHERE IT'S AT</h2>
-          <p class="lead" style="margin:0">No release date yet. Follow along in the <a href="/devlog/">devlog</a>.</p>
+          <ol class="progress">
+            <li class="done">
+              <span class="mark"></span>
+              <div>
+                <b>Hardware picked and running</b>The board is chosen, and the
+                first round version of Neuro-Box builds and runs on it.
+              </div>
+            </li>
+            <li class="now">
+              <span class="mark"></span>
+              <div>
+                <b>Bringing Neuro-Box to the round screen</b>Pip, his yard, the
+                brain-signal boot and the newest games, redrawn for a circle.
+              </div>
+            </li>
+            <li>
+              <span class="mark"></span>
+              <div>
+                <b>Case and everyday testing</b>Making it comfortable to hold
+                and solid enough to fidget with all day.
+              </div>
+            </li>
+            <li>
+              <span class="mark"></span>
+              <div>
+                <b>A first small batch</b>A limited first run of finished
+                devices.
+              </div>
+            </li>
+          </ol>
         </div>
+      </section>
 
-        <ol class="progress">
-          <li class="done"><span class="mark"></span><div><b>Hardware picked and running</b>The board is chosen, and the first round version of Neuro-Box builds and runs on it.</div></li>
-          <li class="now"><span class="mark"></span><div><b>Bringing Neuro-Box to the round screen</b>Pip, his yard, the brain-signal boot and the newest games, redrawn for a circle.</div></li>
-          <li><span class="mark"></span><div><b>Case and everyday testing</b>Making it comfortable to hold and solid enough to fidget with all day.</div></li>
-          <li><span class="mark"></span><div><b>A first small batch</b>A limited first run of finished devices.</div></li>
-        </ol>
+      <!-- 4. PRICING NOTE -->
+      <section>
+        <div class="wrap">
+          <p class="lead">
+            <b style="color: #fff">The Neuro-Box phone app stays free.</b>
+            The S3 will be a paid device. Pricing will be shared here when it's
+            ready. Until then,
+            <a href="/neuro-box/app/">try the free app</a> and say hi to Pip.
+          </p>
+        </div>
+      </section>
+    </main>
 
-      </div>
-    </section>
-
-
-    <!-- 4. PRICING NOTE -->
-    <section>
+    <!-- Footer -->
+    <footer>
       <div class="wrap">
-        <p class="lead">
-          <b style="color:#fff">The Neuro-Box phone app stays free.</b>
-          The S3 will be a paid device. Pricing will be shared here when it's ready.
-          Until then, <a href="/neuro-box/app/">try the free app</a> and say hi to Pip.
-        </p>
+        <div>
+          <div class="display">HOBBYHUB</div>
+          Things I build for fun. No ads, no tracking, just projects.
+        </div>
+        <div>
+          Made by Michael ·
+          <a href="/devlog/">Devlog</a> ·
+          <a href="https://github.com/michaeldccontent" rel="noopener"
+            >GitHub</a
+          >
+          ·
+          <a
+            href="https://github.com/michaeldccontent/projecthub/issues/new"
+            rel="noopener"
+            >Say hi / feedback</a
+          >
+        </div>
       </div>
-    </section>
-
-  </main>
-
-  <!-- Footer -->
-  <footer>
-    <div class="wrap">
-      <div>
-        <div class="display">HOBBYHUB</div>
-        Things I build for fun. No ads, no tracking, just projects.
-      </div>
-      <div>
-        Made by Michael ·
-        <a href="/devlog/">Devlog</a> ·
-        <a href="https://github.com/michaeldccontent" rel="noopener">GitHub</a> ·
-        <a href="https://github.com/michaeldccontent/projecthub/issues/new" rel="noopener">Say hi / feedback</a>
-      </div>
-    </div>
-  </footer>
-  <script src="/assets/s3-preview.js"></script>
-</body>
+    </footer>
+    <script src="/assets/s3-preview.js"></script>
+  </body>
 </html>
