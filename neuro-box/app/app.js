@@ -1437,7 +1437,7 @@
     },
     SLEEPS = ["10 SEC", "30 SEC", "1 MIN", "NEVER"];
   function stY(i) {
-    return 165 + i * 72 - ST.sy;
+    return ST.offsets[i] - ST.sy;
   }
   var SCR = { t: -9 };
   function LISTH(h) {
@@ -1537,9 +1537,11 @@
   }
   function stDown(p, d) {
     d.row = -1;
+    if (p[0] < 38 || p[0] > 562 || p[1] < 124 || p[1] > 124 + LISTH(420))
+      return;
     ST.rows.forEach(function (r, i) {
       var y = stY(i);
-      if (Math.abs(p[1] - y) < 36) {
+      if (Math.abs(p[1] - y) < 32) {
         d.row = i;
         if (
           r[1] == "sl" &&
@@ -3965,6 +3967,7 @@
     if (FO.rem <= 0) {
       if (FO.st == "run") {
         STK.today = 1;
+        pipQueue("focus");
         win();
         if (FO.mini) {
           FO.st = "idle";
@@ -5380,6 +5383,7 @@
     });
   }
   function pluck(i, v, py) {
+    pipNote();
     var S = ST2[i],
       I = INS[INI];
     S.a =
@@ -5833,6 +5837,7 @@
     } catch (e) {}
   }
   function pkPress(k, v) {
+    pipNote();
     PNO.lit[k.id] = now;
     haptic(10);
     pianoNote(pkMidi(k.semi), cl(v, 0.1, 1));
@@ -6570,6 +6575,7 @@
   function hopCrash() {
     dn.st = "over";
     dn.ot = now;
+    if (dn.sc > dn.best) pipQueue("best");
     dn.best = Math.max(dn.best, dn.sc);
     tone(160, 0.25, 0.25, "sine", 60);
     buzz(1);
@@ -8085,6 +8091,7 @@
             x.restore();
           }
         }
+        if (!openA && !OV && !AL.ring && !PR) pipDrawMusic();
         if (!openA) drawArrows();
         if (openA) drawOpenF();
         drawTimeArcF();
@@ -9377,7 +9384,7 @@
   ];
   ST.sy = 0;
   function stMax() {
-    return Math.max(0, ST.rows.length * 72 + 133 - 124 - LISTH(420));
+    return Math.max(0, ST.bottom - 124 - LISTH(420));
   }
   function goSub(n) {
     if (n == "Backgrounds") {
@@ -9397,45 +9404,62 @@
     return "OPEN";
   }
   function stDraw() {
-    T("SETTINGS", C, 104, 30);
+    T("SETTINGS", C, 100, 34);
+    var top = 124,
+      bottom = top + LISTH(420);
     x.save();
     x.beginPath();
-    x.rect(0, 124, W, LISTH(420));
+    x.rect(0, top, W, bottom - top);
     x.clip();
+    ST.groups.forEach(function (group) {
+      var y = group.y - ST.sy;
+      if (y > top - 20 && y < bottom + 20) TL(group.title, 50, y, 19, ACC);
+    });
     ST.rows.forEach(function (r, i) {
       var y = stY(i);
-      if (y < 80 || y > 124 + LISTH(420) + 50) return;
-      T(r[0], C, y - 14, 21, "rgba(255,255,255,.7)");
-      if (r[1] == "sl") {
-        var v = r[2] == "bri" ? BRI : VOL,
-          a = 200,
-          b = 400;
+      if (y < top - 38 || y > bottom + 38) return;
+      rr(38, y - 29, 524, 58, 13);
+      x.fillStyle = "#121212";
+      x.fill();
+      x.strokeStyle = "rgba(255,255,255,.16)";
+      x.lineWidth = 1;
+      x.stroke();
+      if (r[1] == "sl" || r[1] == "sw") {
+        TL(r[0], 56, y - 12, 19, "#eee");
+        if (r[1] == "sw") {
+          swatches(y + 16);
+          return;
+        }
+        var value = r[2] == "bri" ? BRI : VOL;
+        TL(Math.round(value * 100) + "%", 542, y - 12, 17, ACC, "right");
         x.lineCap = "round";
         x.strokeStyle = "rgba(255,255,255,.3)";
         x.lineWidth = 4;
         x.beginPath();
-        x.moveTo(a, y + 16);
-        x.lineTo(b, y + 16);
+        x.moveTo(200, y + 16);
+        x.lineTo(400, y + 16);
         x.stroke();
         x.strokeStyle = ACC;
         x.beginPath();
-        x.moveTo(a, y + 16);
-        x.lineTo(a + (b - a) * v, y + 16);
+        x.moveTo(200, y + 16);
+        x.lineTo(200 + 200 * value, y + 16);
         x.stroke();
         x.fillStyle = "#fff";
-        circ(a + (b - a) * v, y + 16, 9);
+        circ(200 + 200 * value, y + 16, 7);
         x.fill();
-      } else if (r[1] == "sw") swatches(y + 16);
-      else if (r[1] == "tg")
-        toggleDraw(
-          C,
-          y + 16,
-          r[2] == "hb" ? hbOn : r[2] == "comp" ? CMP.on : tiltOn,
-        );
-      else if (r[1] == "go") T(goSub(r[2]) + "  >", C, y + 16, 20, ACC);
-      else if (r[1] == "nm") T(CNAME + "  >", C, y + 16, 22, ACC);
-      else if (r[1] == "sp") T(spSub(), C, y + 16, 19, SPF.tok ? ACC : "#fff");
-      else T("<   " + SLEEPS[sleepIdx] + "   >", C, y + 16, 24);
+        return;
+      }
+      TL(r[0], 56, y, 21, "#eee");
+      if (r[1] == "tg") {
+        var on = r[2] == "hb" ? hbOn : r[2] == "comp" ? CMP.on : tiltOn;
+        TL(on ? "ON" : "OFF", 542, y, 20, on ? ACC : "#aaa", "right");
+      } else if (r[1] == "go") {
+        TL(goSub(r[2]) + "  ›", 542, y, 17, "#bbb", "right");
+      } else if (r[1] == "nm") {
+        TL(CNAME + "  ›", 542, y, 17, "#bbb", "right");
+      } else if (r[1] == "cy") {
+        TL("‹  " + SLEEPS[sleepIdx] + "  ›", 542, y, 18, "#bbb", "right");
+      }
     });
     x.restore();
     scrollBar(ST.sy, stMax(), 420);
@@ -10459,6 +10483,7 @@
     if (o == null || (low ? v < o : v > o)) {
       GB[k] = v;
       gbSave();
+      if (v > 0) pipQueue("best");
       return true;
     }
     return false;
@@ -11781,6 +11806,7 @@
     });
     if (i < 0) return;
     var drum = drumPads[i];
+    pipNote();
     drum.hitAt = now;
     haptic(drum.pulse);
     if (drum.hz) tone(drum.hz, drum.length, 0.27, "sine", drum.tail);
@@ -11993,6 +12019,10 @@
     playAt: 8,
     trickAt: -9,
     trick: "",
+    reaction: "",
+    plantVisit: false,
+    noteAt: -9,
+    notePage: "",
   };
   (function () {
     try {
@@ -12155,6 +12185,7 @@
     if (PG != CMP.lastPG) {
       var prev = CMP.lastPG;
       CMP.lastPG = PG;
+      if (PG != "apps0") CMP.plantVisit = false;
       if (
         CMP.pg == prev &&
         CMP.st != "fly" &&
@@ -12173,6 +12204,7 @@
       if (PG == f.pg && CMP.pg != PG && mode == "home" && !openA)
         cmpArrive(PG, f.dir);
     }
+    pipYardReaction();
     if (!cmpVisible()) {
       if (now > CMP.visit && !CMP.grab) cmpDecide(false);
       return;
@@ -12303,7 +12335,10 @@
       if (dd < 4) {
         CMP.st = "idle";
         CMP.next = now + 3 + Math.random() * 6;
-        cmpWob(0.8);
+        if (CMP.plantVisit) {
+          CMP.plantVisit = false;
+          pipCelebrate("focus");
+        } else cmpWob(0.8);
       } else {
         var sp = Math.min(dd * 2.2, 140);
         CMP.x += (dx / dd) * sp * dt;
@@ -12326,6 +12361,100 @@
     if (cmpHome() && tiltOn && gyro && CMP.st != "move") {
       CMP.x = cl(CMP.x + tlx * 40 * dt, B.x0 + CMP.r, B.x1 - CMP.r);
     }
+  }
+  function pipNote() {
+    if (!CMP.on) return;
+    CMP.notePage = PG;
+    CMP.noteAt = now;
+  }
+  function pipDrawMusic() {
+    var age = now - CMP.noteAt;
+    if (!CMP.on || CMP.notePage != PG || age > 1.3) return;
+    var cx = W - 72;
+    var cy = 105 - (MOT ? Math.sin(Math.min(age * 12, Math.PI)) * 9 : 0);
+    var radius = 21;
+    x.save();
+    x.globalAlpha = Math.min(1, (1.3 - age) * 3);
+    cmpAccBack(cx, cy, radius);
+    x.fillStyle = "#dc2136";
+    circ(cx, cy, radius);
+    x.fill();
+    x.fillStyle = "#fff";
+    var eyes = [
+      [cx - 7, cy - 4],
+      [cx + 7, cy - 4],
+    ];
+    eyes.forEach(function (eye) {
+      circ(eye[0], eye[1], 2.5);
+      x.fill();
+    });
+    x.strokeStyle = "#fff";
+    x.lineWidth = 2;
+    x.beginPath();
+    x.arc(cx, cy + 1, 5, 0.15, Math.PI - 0.15);
+    x.stroke();
+    cmpAccFront(cx, cy, radius, eyes);
+    x.restore();
+  }
+  function pipQueue(kind) {
+    if (CMP.on && (kind == "focus" || !CMP.reaction)) CMP.reaction = kind;
+  }
+  function pipYardReaction() {
+    if (
+      !CMP.reaction ||
+      CMP.grab ||
+      PG != "apps0" ||
+      Math.abs(px) > 0.04 ||
+      openA ||
+      PR ||
+      OV ||
+      OVH ||
+      AL.ring ||
+      TM.st == "done"
+    )
+      return;
+    var reaction = CMP.reaction;
+    CMP.reaction = "";
+    if (CMP.pg != "apps0" || CMP.inHouse) {
+      CMP.pg = "apps0";
+      CMP.x = HOUSE.x + 11;
+      CMP.y = gndY(HOUSE.x) - 38;
+    }
+    CMP.inHouse = false;
+    CMP.follow = null;
+    CMP.plantVisit = false;
+    CMP.st = "idle";
+    CMP.vx = CMP.vy = 0;
+    CMP.visit = Math.max(CMP.visit, now + 20);
+    if (reaction == "focus" && MOT) {
+      CMP.tx = PLANT.x - 47;
+      CMP.ty = gndY(CMP.tx) - 38;
+      CMP.st = "move";
+      CMP.plantVisit = true;
+      return;
+    }
+    pipCelebrate(reaction);
+  }
+  function pipCelebrate(reaction) {
+    CMP.next = now + 4;
+    CMP.playAt = now + 10;
+    cmpMood("happy", 2);
+    if (reaction == "focus") {
+      CMP.lx = PLANT.x;
+      CMP.ly = gndY(PLANT.x) - 35;
+      CMP.lookT = now;
+      if (MOT) PLANT.w = now;
+    }
+    if (MOT) {
+      CMP.trick = "hop";
+      CMP.trickAt = now;
+      cmpFx("spark", CMP.x + 20, CMP.y - CMP.r);
+    }
+    say(
+      reaction == "focus"
+        ? CNAME + " IS PROUD OF YOUR FOCUS"
+        : CNAME + " CELEBRATES YOUR NEW BEST",
+    );
   }
   function pipPlay() {
     CMP.playAt = now + 11 + Math.random() * 10;
@@ -12361,6 +12490,7 @@
   }
   function cmpDown(fx, fy) {
     if (CMP.st == "sleep") cmpMood("surprised", 0.8);
+    CMP.plantVisit = false;
     if (CMP.st != "fly") CMP.st = "idle";
     CMP.vx = CMP.vy = 0;
     CMP.grab = {
@@ -12790,9 +12920,48 @@
     _upd2(dt);
     if (mode == "home") cmpU(dt);
   };
-  ST.rows.splice(5, 0, ["COMPANION", "tg", "comp"]);
-  ST.rows.splice(6, 0, ["NAME", "nm"]);
-  ST.rows.splice(7, 0, ["COMPANION OUTFIT", "go", "Pip Outfits"]);
+  ST.rows.push(
+    ["COMPANION", "tg", "comp"],
+    ["NAME", "nm"],
+    ["OUTFIT", "go", "Pip Outfits"],
+  );
+  var settingGroups = [
+    [
+      "DISPLAY & SOUND",
+      ["BRIGHTNESS", "VOLUME", "ACCENT COLOR", "BACKGROUNDS", "HOME ICONS"],
+    ],
+    ["COMPANION", ["COMPANION", "NAME", "OUTFIT"]],
+    [
+      "PLAY & COMFORT",
+      [
+        "GAMES & FIDGETS",
+        "COMFORT",
+        "TILT EFFECTS",
+        "SLEEP AFTER",
+        "BOOT SOUND",
+      ],
+    ],
+    ["APP", ["PHONE & CONNECTIONS", "ABOUT"]],
+  ];
+  var settingsByName = {};
+  ST.rows.forEach(function (row) {
+    settingsByName[row[0]] = row;
+  });
+  ST.rows = [];
+  ST.offsets = [];
+  ST.groups = [];
+  var settingY = 147;
+  settingGroups.forEach(function (group) {
+    ST.groups.push({ title: group[0], y: settingY });
+    settingY += 40;
+    group[1].forEach(function (name) {
+      ST.rows.push(settingsByName[name]);
+      ST.offsets.push(settingY);
+      settingY += 64;
+    });
+    settingY += 12;
+  });
+  ST.bottom = settingY - 24;
   APPTOP["Pip Outfits"] = 1;
   APP["Pip Outfits"] = { d: pipWardrobeDraw, up: pipWardrobeUp };
   (function () {
