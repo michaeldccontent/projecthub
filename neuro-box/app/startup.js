@@ -1,5 +1,6 @@
 // Carry over saved data (Pip, plant, scores, settings) when arriving from the old address.
 (function () {
+  if (new URLSearchParams(location.search).get("edition") == "demo") return;
   try {
     var m = location.hash.match(/import=([^&]+)/);
     if (!m) return;

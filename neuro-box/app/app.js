@@ -1,4 +1,13 @@
 (function () {
+  var demo = new URLSearchParams(location.search).get("edition") == "demo";
+  var demoActivities = ["piano", "str", "dino", "wrap", "g2048", "mar"];
+  function activityAllowed(id) {
+    return !demo || id == "apps0" || demoActivities.includes(id);
+  }
+  function storageKey(key) {
+    return demo ? "neurobox_demo_" + key : key;
+  }
+  if (demo) document.title = "Neuro-Box Free Demo";
   var cv = document.getElementById("cv"),
     x = cv.getContext("2d"),
     W = 600,
@@ -133,7 +142,42 @@
     } catch (e) {}
     return ac;
   }
+  var feedbackGesture = false;
+  var lastHaptic = -Infinity;
+  ["pointerdown", "pointerup", "click", "change", "keydown"].forEach(
+    function (event) {
+      document.addEventListener(
+        event,
+        function (e) {
+          if (!e.isTrusted) return;
+          feedbackGesture = true;
+          setTimeout(function () {
+            feedbackGesture = false;
+          }, 0);
+        },
+        true,
+      );
+    },
+  );
+  function haptic(pattern) {
+    if (!VIB || document.visibilityState != "visible") return;
+    var time = performance.now();
+    if (typeof pattern == "number" && pattern <= 24 && time - lastHaptic < 30)
+      return;
+    var feedback =
+      typeof pattern == "number" && NS ? Math.min(pattern, 30) : pattern;
+    try {
+      if (window.NeuroBoxHaptics) {
+        window.NeuroBoxHaptics.pulse(JSON.stringify(feedback));
+        lastHaptic = time;
+      } else if (typeof navigator.vibrate == "function") {
+        navigator.vibrate(feedback);
+        lastHaptic = time;
+      }
+    } catch (e) {}
+  }
   function tone(f, d, v, type, f2) {
+    if (feedbackGesture && !OV) haptic(8);
     var a = A();
     if (!a || VOL <= 0 || !SND || (OV && !AL.ring)) return;
     v *= sk();
@@ -1207,8 +1251,15 @@
   function VIS() {
     var v = [];
     PAGES.forEach(function (id, i) {
-      if (i == 0 || EN[id]) v.push(i);
+      if (activityAllowed(id) && (i == 0 || EN[id])) v.push(i);
     });
+    if (demo) {
+      v.sort(function (a, b) {
+        return (
+          demoActivities.indexOf(PAGES[a]) - demoActivities.indexOf(PAGES[b])
+        );
+      });
+    }
     return v;
   }
   function posOf() {
@@ -1234,6 +1285,15 @@
   var homeButton = document.getElementById("home-button");
   var activityPicker = document.getElementById("activity-picker");
   var stage = document.getElementById("stage");
+  if (demo) {
+    document.querySelector(".desktop-navigation h1").textContent =
+      "Neuro-Box Free Demo";
+    demoActivities.forEach(function (id) {
+      var option = activityPicker.querySelector('[value="' + id + '"]');
+      if (id == "str") option.textContent = "Guitar";
+      activityPicker.appendChild(option);
+    });
+  }
 
   function navigationReady() {
     return mode == "home" && !AL.ring && !PR && TM.st != "done";
@@ -1256,7 +1316,11 @@
     activityPicker.disabled = !ready;
     if (activityPicker.value != PG) activityPicker.value = PG;
     Array.from(activityPicker.options).forEach(function (option) {
-      option.hidden = option.value != "apps0" && !EN[option.value];
+      var available =
+        activityAllowed(option.value) &&
+        (option.value == "apps0" || EN[option.value]);
+      option.hidden = !available;
+      option.disabled = !available;
     });
   }
 
@@ -1657,7 +1721,7 @@
   // ================= connected: storage, weather (Open-Meteo), Spotify (Web API, PKCE)
   function lsGet(k, d) {
     try {
-      var v = localStorage.getItem(k);
+      var v = localStorage.getItem(storageKey(k));
       return v == null ? d : v;
     } catch (e) {
       return d;
@@ -1665,7 +1729,7 @@
   }
   function lsSet(k, v) {
     try {
-      localStorage.setItem(k, v);
+      localStorage.setItem(storageKey(k), v);
     } catch (e) {}
   }
   function fitT(s, X, Y, sz, col, maxW) {
@@ -1962,7 +2026,7 @@
     SPF.imgUrl = "";
     ["sp_tok", "sp_ref", "sp_exp"].forEach(function (k) {
       try {
-        localStorage.removeItem(k);
+        localStorage.removeItem(storageKey(k));
       } catch (e) {}
     });
   }
@@ -3305,11 +3369,14 @@
       TL(gmStat(g[1]), 440, y, 16, on ? ACC : "rgba(255,255,255,.35)", "right");
     });
     x.restore();
-    scrollBar(GM.sy, 268, 388);
+    if (gamesScrollMax()) scrollBar(GM.sy, gamesScrollMax(), 388);
+  }
+  function gamesScrollMax() {
+    return Math.max(0, GL.length * 46 - LISTH(388));
   }
   function gmMove(p, d, dx, dy) {
     if (d.moved) {
-      GM.sy = cl(GM.sy - dy, 0, 268);
+      GM.sy = cl(GM.sy - dy, 0, gamesScrollMax());
       SCR.t = now;
     }
   }
@@ -3632,12 +3699,7 @@
     if (!VIB || OV) return;
     HZ.t = now;
     HZ.n = n;
-    try {
-      if (navigator.vibrate)
-        navigator.vibrate(
-          NS ? (n > 1 ? [25, 90, 25] : [30]) : n > 1 ? [55, 80, 55] : [70],
-        );
-    } catch (e) {}
+    haptic(NS ? (n > 1 ? [25, 90, 25] : 30) : n > 1 ? [55, 80, 55] : 70);
   }
   function warn(pr, r, tot, lab) {
     [300, 60].forEach(function (th) {
@@ -3776,7 +3838,7 @@
     FO.rem = FO.brk;
     FO.mini = false;
     var ids = FIDG.filter(function (id) {
-      return EN[id];
+      return activityAllowed(id) && EN[id];
     });
     chime();
     if (openA) closeApp(true);
@@ -4550,6 +4612,7 @@
         rip.push({ x: b.x, y: b.y, t: now });
       }
     });
+    if (n) haptic(15);
     if (
       n &&
       BW.b.every(function (b) {
@@ -5207,8 +5270,8 @@
       ],
       ["HARP", [262, 294, 330, 392, 440, 523, 587, 659], 0.9965, 0, "pluck"],
     ],
-    INI = 1,
-    STN = INS[1][1],
+    INI = demo ? 0 : 1,
+    STN = INS[INI][1],
     STX = [],
     ST2 = [],
     KSC = {};
@@ -5286,6 +5349,7 @@
       Math.min(16, 4 + v * 12) * (MOT ? 1 : 0.4) * (I[4] == "bow" ? 0.6 : 1);
     S.t = now;
     S.y = py;
+    haptic(11);
     if (!SND || OV) return;
     var a = A();
     if (!a || VOL <= 0) return;
@@ -5321,10 +5385,11 @@
     return Math.sqrt(Math.max(0, 250 * 250 - dx * dx));
   }
   function drawStrings() {
-    T("STRINGS", C, 88, 30);
-    INS.forEach(function (I, k) {
-      pill(262 + k * 76, 124, 70, 26, I[0], INI == k);
-    });
+    T(demo ? "GUITAR" : "STRINGS", C, 88, 30);
+    if (!demo)
+      INS.forEach(function (I, k) {
+        pill(262 + k * 76, 124, 70, 26, I[0], INI == k);
+      });
     var fd = drag && drag.kind == "strum",
       I = INS[INI],
       dk = I[4] == "bow" ? 0.9 : 2.2;
@@ -5732,6 +5797,7 @@
   }
   function pkPress(k, v) {
     PNO.lit[k.id] = now;
+    haptic(10);
     pianoNote(pkMidi(k.semi), cl(v, 0.1, 1));
   }
   function drawPiano() {
@@ -6459,6 +6525,7 @@
       dn.st = "run";
       dn.spawn = 0.9;
     }
+    haptic(15);
     dn.vy = -470;
     dn.fl = now;
     tone(520, 0.09, 0.09, "sine", 820);
@@ -6947,6 +7014,7 @@
   }
   function goPage(id) {
     var n = PAGES.indexOf(id);
+    if (n < 0 || !activityAllowed(id)) return;
     EN[id] = true;
     if (n != page) {
       resetGame(PG);
@@ -8314,7 +8382,7 @@
         SP.w = 0;
       }
     } else if (PG == "str") {
-      if (p[1] < 142 && p[1] > 108) {
+      if (!demo && p[1] < 142 && p[1] > 108) {
         for (var k = 0; k < 2; k++)
           if (Math.abs(p[0] - (262 + k * 76)) < 36) {
             INI = k;
@@ -8497,6 +8565,7 @@
       var dx = mb.x - p[0],
         dy = mb.y - p[1],
         L = Math.hypot(dx, dy) || 1;
+      haptic(18);
       mb.vx += (dx / L) * 650;
       mb.vy += (dy / L) * 650;
       return;
@@ -8600,6 +8669,7 @@
       PNO.last = null;
       return;
     }
+    if (d.kind == "flick" && d.moved) haptic(18);
     if (d.kind == "hop") return;
     if (d.kind == "wrap" || d.kind == "strum" || d.kind == "glass") return;
     if (d.kind == "swiping") {
@@ -8653,7 +8723,7 @@
   function saveState() {
     try {
       localStorage.setItem(
-        "breathe_state",
+        storageKey("breathe_state"),
         JSON.stringify({
           ai: ai,
           SL: SL,
@@ -8701,7 +8771,9 @@
   }
   (function loadState() {
     try {
-      var o = JSON.parse(localStorage.getItem("breathe_state") || "null");
+      var o = JSON.parse(
+        localStorage.getItem(storageKey("breathe_state")) || "null",
+      );
       if (o) {
         ai = o.ai || 0;
         ACC = ACCS[ai];
@@ -8812,7 +8884,9 @@
     };
   (function () {
     try {
-      var o = JSON.parse(localStorage.getItem("breathe_ui") || "null");
+      var o = JSON.parse(
+        localStorage.getItem(storageKey("breathe_ui")) || "null",
+      );
       if (o) {
         if (o.bg && o.bg.length == 5) BG.on = o.bg;
         if (o.ev != null) BG.ev = o.ev;
@@ -9421,7 +9495,9 @@
     for (var i = 0; i < BGN.length; i++) on.push(!!BG.on[i]);
     BG.on = on;
     try {
-      var o = JSON.parse(localStorage.getItem("breathe_ui") || "null");
+      var o = JSON.parse(
+        localStorage.getItem(storageKey("breathe_ui")) || "null",
+      );
       if (o) {
         if (o.bg)
           for (var j = 0; j < o.bg.length && j < BGN.length; j++)
@@ -10223,9 +10299,7 @@
       c++;
       bub[i] = newBub(H + b.r + Math.random() * 260);
     });
-    try {
-      if (VIB && navigator.vibrate) navigator.vibrate(80);
-    } catch (e) {}
+    haptic(80);
     say("POP! · STOP SHAKING AND THEY COME BACK");
   }
   function bubHold() {
@@ -10358,15 +10432,15 @@
         tone(f, 0.12, 0.12, "triangle");
       }, i * 70);
     });
-    try {
-      if (VIB && navigator.vibrate) navigator.vibrate([40, 40, 40]);
-    } catch (e) {}
+    haptic([40, 40, 40]);
     if (typeof frameTouch == "function") frameTouch(C, 0);
   }
   // ================= v8: seven new games
   var GB = {};
   try {
-    GB = JSON.parse(localStorage.getItem("breathe_games") || "{}") || {};
+    GB =
+      JSON.parse(localStorage.getItem(storageKey("breathe_games")) || "{}") ||
+      {};
   } catch (e) {
     GB = {};
   }
@@ -10420,15 +10494,11 @@
         tone(f, 0.12, 0.12, "triangle");
       }, i * 70);
     });
-    try {
-      if (VIB && navigator.vibrate) navigator.vibrate([40, 40, 40]);
-    } catch (e) {}
+    haptic([40, 40, 40]);
   }
   function gBuzz() {
     tone(150, 0.25, 0.16, "sawtooth", 90);
-    try {
-      if (VIB && navigator.vibrate) navigator.vibrate(120);
-    } catch (e) {}
+    haptic(120);
   }
   function ease2(k) {
     return 1 - Math.pow(1 - k, 3);
@@ -11291,6 +11361,7 @@
       tone(300, 0.04, 0.05);
       return;
     }
+    haptic(gain ? 24 : 10);
     G4.sc += gain;
     g4Spawn(0.13);
     if (gain)
@@ -11604,9 +11675,7 @@
       RX.st = "go";
       RX.t = now;
       tone(880, 0.06, 0.08);
-      try {
-        if (VIB && navigator.vibrate) navigator.vibrate(30);
-      } catch (e) {}
+      haptic(30);
     }
   }
   function rxD() {
@@ -11659,8 +11728,95 @@
     }
   }
 
+  // ---------- drums
+  var drumPads = [
+    {
+      label: "KICK",
+      color: "#ffae5e",
+      hz: 145,
+      tail: 48,
+      length: 0.23,
+      pulse: 28,
+    },
+    {
+      label: "SNARE",
+      color: "#ff738b",
+      hz: 185,
+      filter: 1900,
+      length: 0.17,
+      pulse: 20,
+    },
+    {
+      label: "HI-HAT",
+      color: "#ffdb73",
+      filter: 6500,
+      length: 0.055,
+      pulse: 10,
+    },
+    { label: "CLAP", color: "#bca5ff", filter: 2400, length: 0.12, pulse: 16 },
+    {
+      label: "TOM",
+      color: "#88ddff",
+      hz: 245,
+      tail: 92,
+      length: 0.21,
+      pulse: 23,
+    },
+    { label: "CRASH", color: "#89e3b1", filter: 4100, length: 0.48, pulse: 22 },
+  ];
+  function drumCenter(i) {
+    return [i % 2 ? 422 : 178, H / 2 + (Math.floor(i / 2) - 1) * 168];
+  }
+  function drumDown(p) {
+    var i = drumPads.findIndex(function (_, index) {
+      var center = drumCenter(index);
+      return inBox(p, center[0], center[1], 200, 136);
+    });
+    if (i < 0) return;
+    var drum = drumPads[i];
+    drum.hitAt = now;
+    haptic(drum.pulse);
+    if (drum.hz) tone(drum.hz, drum.length, 0.27, "sine", drum.tail);
+    if (!drum.filter || !SND || VOL <= 0) return;
+    var audio = A();
+    if (!audio) return;
+    try {
+      var t = audio.currentTime;
+      var noise = audio.createBufferSource();
+      var filter = audio.createBiquadFilter();
+      var gain = audio.createGain();
+      noise.buffer = noiseBuf(audio);
+      filter.type =
+        drum.label == "HI-HAT" || drum.label == "CRASH"
+          ? "highpass"
+          : "bandpass";
+      filter.frequency.value = drum.filter;
+      gain.gain.setValueAtTime(Math.max(0.0002, 0.32 * VOL * sk()), t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + drum.length);
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audio.destination);
+      noise.start(t);
+      noise.stop(t + drum.length);
+    } catch (e) {}
+  }
+  function drumDraw() {
+    gTitle("DRUMS", "TAP A PAD");
+    drumPads.forEach(function (drum, i) {
+      var center = drumCenter(i);
+      var flash = now - (drum.hitAt == null ? -9 : drum.hitAt) < 0.14;
+      rr(center[0] - 100, center[1] - 68, 200, 136, 22);
+      x.fillStyle = flash ? drum.color : "#161616";
+      x.fill();
+      x.strokeStyle = drum.color;
+      x.lineWidth = 2;
+      x.stroke();
+      T(drum.label, center[0], center[1], 30, flash ? "#111" : drum.color);
+    });
+  }
   // ---------- register the new pages
   var NG = {
+    drums: { n: "DRUMS", d: drumDraw, dn: drumDown },
     stack: {
       n: "STACK",
       d: skD,
@@ -11725,11 +11881,31 @@
     },
   };
   Object.keys(NG).forEach(function (id) {
-    PAGES.push(id);
+    if (id == "drums") {
+      PAGES.splice(PAGES.indexOf("piano") + 1, 0, id);
+      GL.splice(
+        GL.findIndex(function (entry) {
+          return entry[1] == "piano";
+        }) + 1,
+        0,
+        [NG[id].n, id],
+      );
+    } else {
+      PAGES.push(id);
+      GL.push([NG[id].n, id]);
+    }
     if (EN[id] == null) EN[id] = true;
-    GL.push([NG[id].n, id]);
     FULL[id] = 1;
   });
+  if (demo) {
+    GL = demoActivities.map(function (id) {
+      return id == "str"
+        ? ["GUITAR", id]
+        : GL.find(function (game) {
+            return game[1] == id;
+          });
+    });
+  }
   skReset();
   snReset();
   bkReset();
@@ -11798,10 +11974,13 @@
   };
   (function () {
     try {
-      var o = JSON.parse(localStorage.getItem("breathe_comp") || "null");
+      var o = JSON.parse(
+        localStorage.getItem(storageKey("breathe_comp")) || "null",
+      );
       if (o) {
         CMP.on = o.on !== false;
-        if (o.pg && PAGES.indexOf(o.pg) >= 0) CMP.pg = o.pg;
+        if (o.pg && activityAllowed(o.pg) && PAGES.includes(o.pg))
+          CMP.pg = o.pg;
       }
     } catch (e) {}
   })();
@@ -12565,8 +12744,11 @@
   var CNAME = (function () {
     try {
       return (
-        (JSON.parse(localStorage.getItem("breathe_comp") || "{}") || {}).name ||
-        "PIP"
+        (
+          JSON.parse(
+            localStorage.getItem(storageKey("breathe_comp")) || "{}",
+          ) || {}
+        ).name || "PIP"
       );
     } catch (e) {
       return "PIP";
@@ -12923,7 +13105,9 @@
   while (BG.on.length < BGN.length) BG.on.push(false);
   (function () {
     try {
-      var o = JSON.parse(localStorage.getItem("breathe_ui") || "null");
+      var o = JSON.parse(
+        localStorage.getItem(storageKey("breathe_ui")) || "null",
+      );
       if (o && o.bg && o.bg.length > 12) {
         BG.on[12] = !!o.bg[12];
         if (o.cur == 12 && BG.on[12]) {
