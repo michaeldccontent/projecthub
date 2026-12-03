@@ -1,7 +1,7 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <!-- ======================================================================
+  <head>
+    <!-- ======================================================================
        NEURO-BOX · PROJECT PAGE  (hobbyhub.dev/neuro-box/)
        ----------------------------------------------------------------------
        Sections on this page, top to bottom:
@@ -16,326 +16,456 @@
        The app itself lives in /neuro-box/app/.
        Colors, fonts and spacing live in /assets/site.css.
        ====================================================================== -->
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
 
-  <!-- What shows in the browser tab and in search results -->
-  <title>Neuro-Box — a calm place for busy minds</title>
-  <meta name="description" content="Neuro-Box is a free phone app with fidgets, games, focus tools, a live sky and Pip, a squishy companion. No ads, no accounts. Works on iPhone and Android.">
+    <!-- What shows in the browser tab and in search results -->
+    <title>Neuro-Box — a calm place for busy minds</title>
+    <meta
+      name="description"
+      content="Neuro-Box is a free phone app with fidgets, games, focus tools, a live sky and Pip, a squishy companion. No ads, no accounts. Works on iPhone and Android."
+    />
 
-  <!-- What shows when the link is shared in a text or on social media -->
-  <meta property="og:title"       content="Neuro-Box — a calm place for busy minds">
-  <meta property="og:description" content="Neuro-Box is a free phone app with fidgets, games, focus tools, a live sky and Pip, a squishy companion. No ads, no accounts. Works on iPhone and Android.">
-  <meta property="og:image"       content="https://hobbyhub.dev/neuro-box/img/og-neuro-box.png">
-  <meta property="og:url"         content="https://hobbyhub.dev/neuro-box/">
-  <meta name="twitter:card"       content="summary_large_image">
+    <!-- What shows when the link is shared in a text or on social media -->
+    <meta
+      property="og:title"
+      content="Neuro-Box — a calm place for busy minds"
+    />
+    <meta
+      property="og:description"
+      content="Neuro-Box is a free phone app with fidgets, games, focus tools, a live sky and Pip, a squishy companion. No ads, no accounts. Works on iPhone and Android."
+    />
+    <meta
+      property="og:image"
+      content="https://hobbyhub.dev/neuro-box/img/og-neuro-box.png"
+    />
+    <meta property="og:url" content="https://hobbyhub.dev/neuro-box/" />
+    <meta name="twitter:card" content="summary_large_image" />
 
-  <!-- Look and feel -->
-  <meta name="theme-color" content="#000000">
-  <link rel="icon"       href="/assets/neuro-box.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-  <link rel="preload"    href="/assets/BebasNeue-Regular.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="/assets/site.css">
-</head>
+    <!-- Look and feel -->
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" href="/assets/neuro-box.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link
+      rel="preload"
+      href="/assets/BebasNeue-Regular.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/assets/site.css" />
+  </head>
 
-<body>
+  <body>
+    <!-- The three red frame lines around the edge of the screen -->
+    <div class="frame" aria-hidden="true"><i></i><i></i><i></i></div>
 
-  <!-- The three red frame lines around the edge of the screen -->
-  <div class="frame" aria-hidden="true"><i></i><i></i><i></i></div>
-
-
-  <!-- ======================================================================
+    <!-- ======================================================================
        1. HEADER
        ====================================================================== -->
-  <header class="top">
-    <div class="wrap">
-      <a class="brand" href="/"><img src="/assets/hobbyhub-logo.svg" alt="" width="34" height="34">HOBBY<span>HUB</span></a>
+    <header class="top">
+      <div class="wrap">
+        <a class="brand" href="/"
+          ><img
+            src="/assets/hobbyhub-logo.svg"
+            alt=""
+            width="34"
+            height="34"
+          />HOBBY<span>HUB</span></a
+        >
 
-      <nav class="links">
-        <a href="/#projects">Projects</a>
-        <a href="/devlog/">Devlog</a>
-        <a href="/#about">About</a>
-        <a href="https://github.com/michaeldccontent" rel="noopener">GitHub</a>
-      </nav>
-    </div>
-  </header>
+        <nav class="links">
+          <a href="/#projects">Projects</a>
+          <a href="/devlog/">Devlog</a>
+          <a href="/#about">About</a>
+          <a href="https://github.com/michaeldccontent" rel="noopener"
+            >GitHub</a
+          >
+        </nav>
+      </div>
+    </header>
 
-
-  <main>
-
-    <!-- ====================================================================
+    <main>
+      <!-- ====================================================================
          2. HERO
          ==================================================================== -->
-    <div class="wrap">
-      <section class="logo-hero" aria-label="Neuro-Box">
+      <div class="wrap">
+        <section class="logo-hero" aria-label="Neuro-Box">
+          <img
+            class="nb-logo"
+            src="/assets/neuro-box.svg"
+            width="300"
+            height="300"
+            alt="Neuro-Box logo: a brain inside a box"
+          />
 
-        <img class="nb-logo" src="/assets/neuro-box.svg" width="300" height="300"
-             alt="Neuro-Box logo: a brain inside a box">
+          <div>
+            <p class="eyebrow">Phone app · iPhone + Android · Free</p>
+            <h1>NEURO-BOX</h1>
 
-        <div>
-          <p class="eyebrow">Phone app · iPhone + Android · Free</p>
-          <h1>NEURO-BOX</h1>
+            <p class="lead" style="margin: 14px 0 28px">
+              A calm place for busy minds. Fidget, play, focus, or just hang out
+              with Pip. Made with ADHD and every kind of neurodivergent brain in
+              mind.
+            </p>
 
-          <p class="lead" style="margin:14px 0 28px">
-            A calm place for busy minds. Fidget, play, focus, or just hang out with Pip.
-            Made with ADHD and every kind of neurodivergent brain in mind.
-          </p>
-
-          <div class="btns">
-            <a class="btn primary" href="/neuro-box/app/">Open Neuro-Box</a>
-            <a class="btn ghost"   href="#install">How to install</a>
-            <a class="btn ghost"   href="/neuro-box/whats-new/">What's new</a>
+            <div class="btns">
+              <a class="btn primary" href="/neuro-box/app/">Open Neuro-Box</a>
+              <a class="btn ghost" href="#install">How to install</a>
+              <a class="btn ghost" href="/neuro-box/whats-new/">What's new</a>
+            </div>
           </div>
-        </div>
+        </section>
+      </div>
 
-      </section>
-    </div>
+      <hr class="line" />
 
-    <hr class="line">
-
-
-    <!-- ====================================================================
+      <!-- ====================================================================
          3. WHAT'S INSIDE
          Each tile: <h3> title (the <b> word is red) and a short <p>.
          ==================================================================== -->
-    <section id="inside">
-      <div class="wrap">
+      <section id="inside">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>WHAT'S INSIDE</h2>
+          </div>
 
-        <div class="section-head">
-          <h2>WHAT'S INSIDE</h2>
+          <div class="features">
+            <div class="feat">
+              <h3>MEET <b>PIP</b></h3>
+              <p>
+                A squishy little companion who lives in the app. Poke, stretch,
+                fling or pet him and he reacts. He wanders between pages, naps
+                in his house at night and dresses for the weather.
+              </p>
+            </div>
+
+            <div class="feat">
+              <h3>A LIVE <b>SKY</b></h3>
+              <p>
+                The sun and moon follow your real sunrise and sunset, so you can
+                see how much daylight is left. Rain, snow and clouds match your
+                actual weather.
+              </p>
+            </div>
+
+            <div class="feat">
+              <h3>20+ <b>FIDGETS</b> &amp; GAMES</h3>
+              <p>
+                Bubbles, a zipper, marble, strings, piano, glass, billiards,
+                Hop, Stack, Snake, Breakout, Simon, 2048, Color Sort, Reaction
+                and more.
+              </p>
+            </div>
+
+            <div class="feat">
+              <h3>GENTLE <b>FOCUS</b></h3>
+              <p>
+                Focus sessions without pressure. A plant in Pip's yard grows
+                while you focus, and flowers once you've put in the time.
+              </p>
+            </div>
+
+            <div class="feat">
+              <h3>CALM <b>SPACE</b></h3>
+              <p>
+                One tap for a quiet breathing space when everything feels like
+                too much.
+              </p>
+            </div>
+
+            <div class="feat">
+              <h3>MADE <b>YOURS</b></h3>
+              <p>
+                Thirteen backgrounds (including one that matches your weather),
+                accent colors, comfort settings and as few or as many home icons
+                as you like.
+              </p>
+            </div>
+          </div>
         </div>
+      </section>
 
-        <div class="features">
-
-          <div class="feat">
-            <h3>MEET <b>PIP</b></h3>
-            <p>A squishy little companion who lives in the app. Poke, stretch, fling or pet him and he reacts.
-               He wanders between pages, naps in his house at night and dresses for the weather.</p>
-          </div>
-
-          <div class="feat">
-            <h3>A LIVE <b>SKY</b></h3>
-            <p>The sun and moon follow your real sunrise and sunset, so you can see how much daylight is left.
-               Rain, snow and clouds match your actual weather.</p>
-          </div>
-
-          <div class="feat">
-            <h3>20+ <b>FIDGETS</b> &amp; GAMES</h3>
-            <p>Bubbles, a zipper, marble, strings, piano, glass, billiards, Hop, Stack, Snake, Breakout,
-               Simon, 2048, Color Sort, Reaction and more.</p>
-          </div>
-
-          <div class="feat">
-            <h3>GENTLE <b>FOCUS</b></h3>
-            <p>Focus sessions without pressure. A plant in Pip's yard grows while you focus,
-               and flowers once you've put in the time.</p>
-          </div>
-
-          <div class="feat">
-            <h3>CALM <b>SPACE</b></h3>
-            <p>One tap for a quiet breathing space when everything feels like too much.</p>
-          </div>
-
-          <div class="feat">
-            <h3>MADE <b>YOURS</b></h3>
-            <p>Thirteen backgrounds (including one that matches your weather), accent colors,
-               comfort settings and as few or as many home icons as you like.</p>
-          </div>
-
-        </div>
-      </div>
-    </section>
-
-
-    <!-- ====================================================================
+      <!-- ====================================================================
          3b. PIP IN ACTION  (short looping videos in /neuro-box/clips/)
          ==================================================================== -->
-    <section id="clips">
-      <div class="wrap">
+      <section id="clips">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>PIP IN ACTION</h2>
+            <p class="lead" style="margin: 0">Real clips from the app.</p>
+          </div>
 
-        <div class="section-head">
-          <h2>PIP IN ACTION</h2>
-          <p class="lead" style="margin:0">Real clips from the app.</p>
+          <div class="clips">
+            <figure>
+              <video
+                src="clips/pip-stretch.mp4"
+                poster="clips/pip-stretch.jpg"
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="metadata"
+                aria-label="Pip being poked and stretched, then slingshotting across his yard"
+              ></video>
+              <figcaption>
+                POKE, STRETCH, FLING<span
+                  >He squishes, stretches and bounces back.</span
+                >
+              </figcaption>
+            </figure>
+            <figure>
+              <video
+                src="clips/pip-rain.mp4"
+                poster="clips/pip-rain.jpg"
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="metadata"
+                aria-label="Pip holding an umbrella in the rain at night"
+              ></video>
+              <figcaption>
+                RAINY NIGHTS<span>He dresses for your real weather.</span>
+              </figcaption>
+            </figure>
+            <figure>
+              <video
+                src="clips/pip-shake.mp4"
+                poster="clips/pip-shake.jpg"
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="metadata"
+                aria-label="Shaking the phone pops every bubble, then new ones rise"
+              ></video>
+              <figcaption>
+                SHAKE TO POP<span>Shake your phone to pop every bubble.</span>
+              </figcaption>
+            </figure>
+          </div>
         </div>
+      </section>
 
-        <div class="clips">
-          <figure>
-            <video src="clips/pip-stretch.mp4" poster="clips/pip-stretch.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Pip being poked and stretched, then slingshotting across his yard"></video>
-            <figcaption>POKE, STRETCH, FLING<span>He squishes, stretches and bounces back.</span></figcaption>
-          </figure>
-          <figure>
-            <video src="clips/pip-rain.mp4" poster="clips/pip-rain.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Pip holding an umbrella in the rain at night"></video>
-            <figcaption>RAINY NIGHTS<span>He dresses for your real weather.</span></figcaption>
-          </figure>
-          <figure>
-            <video src="clips/pip-shake.mp4" poster="clips/pip-shake.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Shaking the phone pops every bubble, then new ones rise"></video>
-            <figcaption>SHAKE TO POP<span>Shake your phone to pop every bubble.</span></figcaption>
-          </figure>
-        </div>
-
-      </div>
-    </section>
-
-
-    <!-- ====================================================================
+      <!-- ====================================================================
          4. A LOOK INSIDE  (screenshots in /neuro-box/img/)
          ==================================================================== -->
-    <section id="screens">
-      <div class="wrap">
+      <section id="screens">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>A LOOK INSIDE</h2>
+            <p class="lead" style="margin: 0">Swipe through.</p>
+          </div>
 
-        <div class="section-head">
-          <h2>A LOOK INSIDE</h2>
-          <p class="lead" style="margin:0">Swipe through.</p>
+          <div class="gallery" tabindex="0" aria-label="Screenshots">
+            <figure>
+              <img
+                src="img/boot.jpg"
+                width="540"
+                height="1200"
+                loading="lazy"
+                alt="Boot screen with the Neuro-Box logo"
+              />
+              <figcaption>The boot</figcaption>
+            </figure>
+            <figure>
+              <img
+                src="img/yard.jpg"
+                width="540"
+                height="1200"
+                loading="lazy"
+                alt="Pip in his yard on a sunny day"
+              />
+              <figcaption>Pip's yard</figcaption>
+            </figure>
+            <figure>
+              <img
+                src="img/night-rain.jpg"
+                width="540"
+                height="1200"
+                loading="lazy"
+                alt="Pip holding an umbrella in the rain at night, with a flowering plant"
+              />
+              <figcaption>Rainy nights</figcaption>
+            </figure>
+            <figure>
+              <img
+                src="img/bubbles.jpg"
+                width="540"
+                height="1200"
+                loading="lazy"
+                alt="Bubbles fidget"
+              />
+              <figcaption>Bubbles</figcaption>
+            </figure>
+            <figure>
+              <img
+                src="img/stack.jpg"
+                width="540"
+                height="1200"
+                loading="lazy"
+                alt="Stack game"
+              />
+              <figcaption>Stack</figcaption>
+            </figure>
+            <figure>
+              <img
+                src="img/simon.jpg"
+                width="540"
+                height="1200"
+                loading="lazy"
+                alt="Simon memory game"
+              />
+              <figcaption>Simon</figcaption>
+            </figure>
+            <figure>
+              <img
+                src="img/2048.jpg"
+                width="540"
+                height="1200"
+                loading="lazy"
+                alt="2048 puzzle"
+              />
+              <figcaption>2048</figcaption>
+            </figure>
+          </div>
         </div>
+      </section>
 
-        <div class="gallery" tabindex="0" aria-label="Screenshots">
-          <figure>
-            <img src="img/boot.jpg" width="540" height="1200" loading="lazy" alt="Boot screen with the Neuro-Box logo">
-            <figcaption>The boot</figcaption>
-          </figure>
-          <figure>
-            <img src="img/yard.jpg" width="540" height="1200" loading="lazy" alt="Pip in his yard on a sunny day">
-            <figcaption>Pip's yard</figcaption>
-          </figure>
-          <figure>
-            <img src="img/night-rain.jpg" width="540" height="1200" loading="lazy" alt="Pip holding an umbrella in the rain at night, with a flowering plant">
-            <figcaption>Rainy nights</figcaption>
-          </figure>
-          <figure>
-            <img src="img/bubbles.jpg" width="540" height="1200" loading="lazy" alt="Bubbles fidget">
-            <figcaption>Bubbles</figcaption>
-          </figure>
-          <figure>
-            <img src="img/stack.jpg" width="540" height="1200" loading="lazy" alt="Stack game">
-            <figcaption>Stack</figcaption>
-          </figure>
-          <figure>
-            <img src="img/simon.jpg" width="540" height="1200" loading="lazy" alt="Simon memory game">
-            <figcaption>Simon</figcaption>
-          </figure>
-          <figure>
-            <img src="img/2048.jpg" width="540" height="1200" loading="lazy" alt="2048 puzzle">
-            <figcaption>2048</figcaption>
-          </figure>
-        </div>
+      <hr class="line" />
 
-      </div>
-    </section>
-
-    <hr class="line">
-
-
-    <!-- ====================================================================
+      <!-- ====================================================================
          5. INSTALL
          ==================================================================== -->
-    <section id="install">
-      <div class="wrap">
+      <section id="install">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>GET IT ON YOUR PHONE</h2>
+            <p class="lead" style="margin: 0">
+              No app store needed. It installs straight from the web.
+            </p>
+          </div>
 
-        <div class="section-head">
-          <h2>GET IT ON YOUR PHONE</h2>
-          <p class="lead" style="margin:0">No app store needed. It installs straight from the web.</p>
+          <div class="install">
+            <div class="step">
+              <h3>ANDROID</h3>
+              <ol>
+                <li>
+                  Open <b>hobbyhub.dev/neuro-box/app</b> in <b>Chrome</b>.
+                </li>
+                <li>Tap the <b>⋮</b> menu.</li>
+                <li>Tap <b>Install app</b> (or <b>Add to Home screen</b>).</li>
+              </ol>
+            </div>
+
+            <div class="step">
+              <h3>IPHONE</h3>
+              <ol>
+                <li>
+                  Open <b>hobbyhub.dev/neuro-box/app</b> in <b>Safari</b>.
+                </li>
+                <li>Tap <b>Share</b> (the square with an arrow).</li>
+                <li>Tap <b>Add to Home Screen</b>.</li>
+                <li>
+                  On first tap, choose <b>Allow</b> for motion so tilt and shake
+                  work.
+                </li>
+              </ol>
+            </div>
+
+            <div class="qr">
+              <img
+                src="img/qr.png"
+                width="170"
+                height="170"
+                alt="QR code linking to hobbyhub.dev/neuro-box"
+              />
+              <span>SCAN TO OPEN</span>
+            </div>
+          </div>
         </div>
+      </section>
 
-        <div class="install">
-
-          <div class="step">
-            <h3>ANDROID</h3>
-            <ol>
-              <li>Open <b>hobbyhub.dev/neuro-box/app</b> in <b>Chrome</b>.</li>
-              <li>Tap the <b>⋮</b> menu.</li>
-              <li>Tap <b>Install app</b> (or <b>Add to Home screen</b>).</li>
-            </ol>
-          </div>
-
-          <div class="step">
-            <h3>IPHONE</h3>
-            <ol>
-              <li>Open <b>hobbyhub.dev/neuro-box/app</b> in <b>Safari</b>.</li>
-              <li>Tap <b>Share</b> (the square with an arrow).</li>
-              <li>Tap <b>Add to Home Screen</b>.</li>
-              <li>On first tap, choose <b>Allow</b> for motion so tilt and shake work.</li>
-            </ol>
-          </div>
-
-          <div class="qr">
-            <img src="img/qr.png" width="170" height="170" alt="QR code linking to hobbyhub.dev/neuro-box">
-            <span>SCAN TO OPEN</span>
-          </div>
-
-        </div>
-      </div>
-    </section>
-
-
-    <!-- ====================================================================
+      <!-- ====================================================================
          6. PRIVACY
          ==================================================================== -->
-    <section id="privacy">
-      <div class="wrap">
+      <section id="privacy">
+        <div class="wrap">
+          <div class="section-head">
+            <h2>YOUR PRIVACY</h2>
+          </div>
 
-        <div class="section-head">
-          <h2>YOUR PRIVACY</h2>
+          <div class="privacy">
+            <div><b>NO ADS</b>Not now, not ever.</div>
+            <div><b>NO ACCOUNTS</b>Nothing to sign up for.</div>
+            <div>
+              <b>STAYS ON YOUR PHONE</b>Your settings, scores, plant and Pip are
+              saved only on your device.
+            </div>
+            <div>
+              <b>WEATHER ONLY IF YOU ALLOW IT</b>If you allow location, it is
+              sent only to Open-Meteo (for your weather and sunrise times) and
+              BigDataCloud (to show your town's name). Nothing else leaves your
+              phone.
+            </div>
+          </div>
         </div>
+      </section>
 
-        <div class="privacy">
-          <div><b>NO ADS</b>Not now, not ever.</div>
-          <div><b>NO ACCOUNTS</b>Nothing to sign up for.</div>
-          <div><b>STAYS ON YOUR PHONE</b>Your settings, scores, plant and Pip are saved only on your device.</div>
-          <div><b>WEATHER ONLY IF YOU ALLOW IT</b>If you allow location, it is sent only to Open-Meteo
-            (for your weather and sunrise times) and BigDataCloud (to show your town's name).
-            Nothing else leaves your phone.</div>
-        </div>
+      <hr class="line" />
 
-      </div>
-    </section>
-
-    <hr class="line">
-
-
-    <!-- ====================================================================
+      <!-- ====================================================================
          7. HARDWARE
          ==================================================================== -->
-    <section>
-      <div class="wrap">
+      <section>
+        <div class="wrap">
+          <div class="section-head">
+            <h2>ALSO ON HARDWARE</h2>
+          </div>
 
-        <div class="section-head">
-          <h2>ALSO ON HARDWARE</h2>
+          <p class="lead">
+            Neuro-Box started life on a round 1.75" AMOLED touch screen powered
+            by an ESP32-S3. That version, the
+            <a href="/neuro-box-s3/">Neuro-Box S3</a>, is on its way. Follow
+            along in the <a href="/devlog/">devlog</a>.
+          </p>
+
+          <div class="btns" style="margin-top: 26px">
+            <a class="btn primary" href="/neuro-box/app/">Open Neuro-Box</a>
+            <a class="btn ghost" href="/neuro-box-s3/">Neuro-Box S3</a>
+            <a class="btn ghost" href="/neuro-box/whats-new/">What's new</a>
+          </div>
         </div>
+      </section>
+    </main>
 
-        <p class="lead">
-          Neuro-Box started life on a round 1.75" AMOLED touch screen powered by an ESP32-S3.
-          That version, the <a href="/neuro-box-s3/">Neuro-Box S3</a>, is on its way. Follow along in the <a href="/devlog/">devlog</a>.
-        </p>
-
-        <div class="btns" style="margin-top:26px">
-          <a class="btn primary" href="/neuro-box/app/">Open Neuro-Box</a>
-          <a class="btn ghost"   href="/neuro-box-s3/">Neuro-Box S3</a>
-          <a class="btn ghost"   href="/neuro-box/whats-new/">What's new</a>
-        </div>
-
-      </div>
-    </section>
-
-  </main>
-
-
-  <!-- ======================================================================
+    <!-- ======================================================================
        8. FOOTER
        ====================================================================== -->
-  <footer>
-    <div class="wrap">
-      <div>
-        <div class="display">HOBBYHUB</div>
-        Things I build for fun. No ads, no tracking, just projects.
+    <footer>
+      <div class="wrap">
+        <div>
+          <div class="display">HOBBYHUB</div>
+          Things I build for fun. No ads, no tracking, just projects.
+        </div>
+        <div>
+          Made by Michael ·
+          <a href="/devlog/">Devlog</a> ·
+          <a href="https://github.com/michaeldccontent" rel="noopener"
+            >GitHub</a
+          >
+          ·
+          <a
+            href="https://github.com/michaeldccontent/projecthub/issues/new"
+            rel="noopener"
+            >Say hi / feedback</a
+          >
+        </div>
       </div>
-      <div>
-        Made by Michael ·
-        <a href="/devlog/">Devlog</a> ·
-        <a href="https://github.com/michaeldccontent" rel="noopener">GitHub</a> ·
-        <a href="https://github.com/michaeldccontent/projecthub/issues/new" rel="noopener">Say hi / feedback</a>
-      </div>
-    </div>
-  </footer>
-
-</body>
+    </footer>
+  </body>
 </html>

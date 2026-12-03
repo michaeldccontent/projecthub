@@ -1,74 +1,97 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <!-- ======================================================================
+  <head>
+    <!-- ======================================================================
        404 PAGE  ·  shown by GitHub Pages for any address that doesn't exist
        ====================================================================== -->
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Lost? — HobbyHub</title>
-  <meta name="theme-color" content="#000000">
-  <link rel="icon"       href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-  <link rel="preload"    href="/assets/BebasNeue-Regular.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="/assets/site.css">
-</head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Lost? — HobbyHub</title>
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link
+      rel="preload"
+      href="/assets/BebasNeue-Regular.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/assets/site.css" />
+  </head>
 
-<body>
+  <body>
+    <!-- The three red frame lines around the edge of the screen -->
+    <div class="frame" aria-hidden="true"><i></i><i></i><i></i></div>
 
-  <!-- The three red frame lines around the edge of the screen -->
-  <div class="frame" aria-hidden="true"><i></i><i></i><i></i></div>
+    <!-- Header -->
+    <header class="top">
+      <div class="wrap">
+        <a class="brand" href="/"
+          ><img
+            src="/assets/hobbyhub-logo.svg"
+            alt=""
+            width="34"
+            height="34"
+          />HOBBY<span>HUB</span></a
+        >
 
+        <nav class="links">
+          <a href="/#projects">Projects</a>
+          <a href="/devlog/">Devlog</a>
+          <a href="/#about">About</a>
+          <a href="https://github.com/michaeldccontent" rel="noopener"
+            >GitHub</a
+          >
+        </nav>
+      </div>
+    </header>
 
-  <!-- Header -->
-  <header class="top">
-    <div class="wrap">
-      <a class="brand" href="/"><img src="/assets/hobbyhub-logo.svg" alt="" width="34" height="34">HOBBY<span>HUB</span></a>
+    <!-- The message -->
+    <main>
+      <div class="wrap">
+        <section class="hero lost">
+          <div>
+            <p class="eyebrow">404</p>
+            <h1>PIP WANDERED OFF</h1>
+            <p class="lead">
+              This page doesn't exist, or it moved. Pip probably took it
+              somewhere.
+            </p>
 
-      <nav class="links">
-        <a href="/#projects">Projects</a>
-        <a href="/devlog/">Devlog</a>
-        <a href="/#about">About</a>
-        <a href="https://github.com/michaeldccontent" rel="noopener">GitHub</a>
-      </nav>
-    </div>
-  </header>
-
-
-  <!-- The message -->
-  <main>
-    <div class="wrap">
-      <section class="hero lost">
-        <div>
-          <p class="eyebrow">404</p>
-          <h1>PIP WANDERED OFF</h1>
-          <p class="lead">This page doesn't exist, or it moved. Pip probably took it somewhere.</p>
-
-          <div class="btns">
-            <a class="btn primary" href="/">Back home</a>
-            <a class="btn ghost"   href="/neuro-box/app/">Open Neuro-Box</a>
+            <div class="btns">
+              <a class="btn primary" href="/">Back home</a>
+              <a class="btn ghost" href="/neuro-box/app/">Open Neuro-Box</a>
+            </div>
           </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <div class="wrap">
+        <div>
+          <div class="display">HOBBYHUB</div>
+          Things I build for fun. No ads, no tracking, just projects.
         </div>
-      </section>
-    </div>
-  </main>
-
-
-  <!-- Footer -->
-  <footer>
-    <div class="wrap">
-      <div>
-        <div class="display">HOBBYHUB</div>
-        Things I build for fun. No ads, no tracking, just projects.
+        <div>
+          Made by Michael ·
+          <a href="/devlog/">Devlog</a> ·
+          <a href="https://github.com/michaeldccontent" rel="noopener"
+            >GitHub</a
+          >
+          ·
+          <a
+            href="https://github.com/michaeldccontent/projecthub/issues/new"
+            rel="noopener"
+            >Say hi / feedback</a
+          >
+        </div>
       </div>
-      <div>
-        Made by Michael ·
-        <a href="/devlog/">Devlog</a> ·
-        <a href="https://github.com/michaeldccontent" rel="noopener">GitHub</a> ·
-        <a href="https://github.com/michaeldccontent/projecthub/issues/new" rel="noopener">Say hi / feedback</a>
-      </div>
-    </div>
-  </footer>
-
-</body>
+    </footer>
+  </body>
 </html>
