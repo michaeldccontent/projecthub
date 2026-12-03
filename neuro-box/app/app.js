@@ -1479,9 +1479,12 @@
         focusStatus.textContent = focusLabel;
     }
     if (toyShelf.hidden == showWeather) toyShelf.hidden = !showWeather;
-    var showCity = showWeather && wifi && !pendingWeather;
+    var weatherPanel = ready && !OV && openA && openA.n == "Weather";
+    cityButton.parentElement.classList.toggle("in-weather-panel", !!weatherPanel);
+    var showCity =
+      wifi && !pendingWeather && (weatherPanel || (showWeather && WX.temp == null));
     if (cityButton.hidden == showCity) cityButton.hidden = !showCity;
-    var cityLabel = WX.temp == null ? "Choose city" : "City";
+    var cityLabel = WX.temp == null ? "Choose city" : "Change weather location";
     if (cityButton.textContent != cityLabel) cityButton.textContent = cityLabel;
     var weatherHidden = !showWeather || WX.temp != null;
     var weatherDisabled = !wifi || pendingWeather;
@@ -7663,10 +7666,6 @@
     PCACHE = {};
     yardGroundCache = null;
     layoutHome();
-    stage.style.setProperty(
-      "--toys-y",
-      insets.t + ((H - 157) * K * availableHeight) / cv.height + "px",
-    );
     stage.style.setProperty(
       "--weather-y",
       insets.t + (HY.wx * K * availableHeight) / cv.height + "px",

@@ -87,7 +87,8 @@ body {
   display: none;
 }
 
-#home-button {
+#home-button,
+#toy-shelf {
   position: absolute;
   top: var(--nav-center-y);
   left: var(--nav-center-x);
@@ -105,6 +106,16 @@ body {
   letter-spacing: 0.06em;
   cursor: pointer;
   touch-action: manipulation;
+}
+
+#home-button {
+  width: 64px;
+}
+
+#toy-shelf {
+  left: calc(var(--nav-center-x) - 40px);
+  transform: translate(-100%, -50%);
+  white-space: nowrap;
 }
 
 .desktop-navigation {
@@ -160,9 +171,9 @@ body {
   }
 }
 
-#toy-shelf,
 #focus-status {
   position: absolute;
+  top: max(6px, env(safe-area-inset-top));
   left: var(--nav-center-x);
   transform: translateX(-50%);
   min-height: 38px;
@@ -178,12 +189,6 @@ body {
   letter-spacing: 0.03em;
   cursor: pointer;
 }
-#toy-shelf {
-  top: var(--toys-y);
-}
-#focus-status {
-  top: max(6px, env(safe-area-inset-top));
-}
 #city-button {
   background: #151515;
   border: 1px solid #555;
@@ -198,8 +203,8 @@ body {
   pointer-events: auto;
   cursor: pointer;
 }
-.weather-control:has(#weather-button[hidden]) #city-button {
-  margin-top: 36px;
+.weather-control.in-weather-panel {
+  top: calc(var(--nav-center-y) - 52px);
 }
 dialog {
   box-sizing: border-box;
