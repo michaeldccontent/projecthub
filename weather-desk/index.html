@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c0b0c">
+<title>Weather Desk | HobbyHub</title>
+<meta name="description" content="Real local weather, a world weather desk, and a forecast with opinions.">
+<link rel="stylesheet" href="style.css">
+<script src="/assets/weather-core.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<div class="frame" aria-hidden="true"></div>
+<header class="mast wrap">
+  <a class="wordmark" href="./">WEATHER<span> DESK</span></a>
+  <div class="header-links"><a href="/">HobbyHub</a></div>
+</header>
+<main class="wrap">
+  <section aria-labelledby="forecast-title">
+    <div class="section-head">
+      <h1 id="forecast-title">Local forecast</h1>
+      <button id="units" type="button" aria-label="Show temperatures in Celsius">°F / °C</button>
+    </div>
+    <div class="location-tools">
+      <form id="search" role="search">
+        <label class="sr-only" for="city">City or town</label>
+        <input id="city" type="search" placeholder="Find a city or town" required minlength="2" maxlength="80" autocomplete="off">
+        <button type="submit">Search</button>
+      </form>
+      <button id="locate" type="button">Use my location</button>
+    </div>
+    <p id="location-status" role="status"></p>
+    <div id="choices" class="choices" aria-label="Matching locations" hidden></div>
+    <div class="forecast">
+      <div class="hero">
+        <div class="hero-content">
+          <p id="place" class="location-name">Choose your location</p>
+          <p id="temperature" class="temp" hidden></p>
+          <p id="conditions">Search for a city or use your location to load the forecast.</p>
+          <p id="range" class="range" hidden></p>
+          <p id="forecast-time" class="metadata"></p>
+        </div>
+      </div>
+      <section id="anchor" aria-labelledby="anchor-title" class="anchor" hidden>
+        <div>
+          <h2 id="anchor-title">From the anchor</h2>
+          <p id="take" aria-live="polite"></p>
+        </div>
+        <button id="another" type="button">Roast My Weather</button>
+      </section>
+      <p id="alert-status" class="alerts" role="status" hidden></p>
+      <div id="alert-list" class="alerts" hidden></div>
+    </div>
+    <div id="forecast-detail" class="forecast-detail" hidden>
+      <section aria-labelledby="hourly-title">
+        <h2 id="hourly-title">Next 24 hours</h2>
+        <ul id="hours" class="hours"></ul>
+      </section>
+      <section aria-labelledby="week-title">
+        <h2 id="week-title">Next 5 days</h2>
+        <ul id="days" class="days"></ul>
+      </section>
+    </div>
+  </section>
+  <section class="world" aria-labelledby="world-title">
+    <div class="section-head"><h2 id="world-title">World desk</h2><button id="refresh" type="button">Refresh reports</button></div>
+    <p id="world-status" role="status">Checking for real weather events around the world.</p>
+    <div id="stories" class="stories"></div>
+  </section>
+</main>
+<footer class="wrap credits">
+  <p>Forecasts and city search from <a href="https://open-meteo.com/">Open-Meteo</a>. World event reports from <a href="https://eonet.gsfc.nasa.gov/">NASA EONET</a>. U.S. alerts from the <a href="https://www.weather.gov/">National Weather Service</a>.</p>
+</footer>
+</body>
+</html>
