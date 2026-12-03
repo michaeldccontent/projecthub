@@ -1,6 +1,6 @@
 // Carry over saved data (Pip, plant, scores, settings) when arriving from the old address.
 (function () {
-  if (new URLSearchParams(location.search).get("edition") == "demo") return;
+  if (location.origin !== "https://appassets.androidplatform.net") return;
   try {
     var m = location.hash.match(/import=([^&]+)/);
     if (!m) return;

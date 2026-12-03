@@ -1,7 +1,7 @@
 {
-  "name": "Neuro-Box",
-  "short_name": "Neuro-Box",
-  "description": "A calm place for busy minds: fidgets, games, focus and a little companion.",
+  "name": "Neuro-Box Free Demo",
+  "short_name": "Neuro-Box Demo",
+  "description": "Play Piano, Guitar, Hop, Bubble Wrap, 2048, and Marble in the free Neuro-Box demo.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

@@ -1,5 +1,6 @@
 (function () {
-  var demo = new URLSearchParams(location.search).get("edition") == "demo";
+  // The Android wrapper serves its bundled assets from this local HTTPS origin.
+  var demo = location.origin !== "https://appassets.androidplatform.net";
   var demoActivities = ["piano", "str", "dino", "wrap", "g2048", "mar"];
   function activityAllowed(id) {
     return !demo || id == "apps0" || demoActivities.includes(id);
