@@ -22,7 +22,8 @@ Source for **[hobbyhub.dev](https://hobbyhub.dev)**, where I share the apps, gad
 | `/neuro-box/whats-new/`               | App update information                                       |
 | `/neuro-box-s3/`                      | Hardware concept page                                        |
 | `/s3-glucose-display/`                | Glucose display project                                      |
-| `/devlog/`                            | Development articles                                         |
+| `/about/`                             | About HobbyHub                                               |
+| `/3d-printing/`                       | Printer setup and STL catalog                                |
 
 ## Development workflow
 
