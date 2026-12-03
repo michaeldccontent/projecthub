@@ -1288,6 +1288,152 @@
   var weatherStatus = document.getElementById("weather-status");
   var activityPicker = document.getElementById("activity-picker");
   var stage = document.getElementById("stage");
+  var focusStatus = document.getElementById("focus-status");
+  var toyShelf = document.getElementById("toy-shelf");
+  var toysDialog = document.getElementById("toys-dialog");
+  var cityButton = document.getElementById("city-button");
+  var cityDialog = document.getElementById("city-dialog");
+  var cityResults = document.getElementById("city-results");
+  var cityStatus = document.getElementById("city-status");
+  var favorites = [];
+  var manualWeather = null;
+  try {
+    var savedFavorites = JSON.parse(lsGet("neurobox_favorites", "[]"));
+    if (Array.isArray(savedFavorites)) favorites = savedFavorites.slice(0, 3);
+    var savedCity = JSON.parse(lsGet("neurobox_weather_city", "null"));
+    if (
+      savedCity &&
+      typeof savedCity.name == "string" &&
+      Number.isFinite(savedCity.lat) &&
+      Number.isFinite(savedCity.lon)
+    )
+      manualWeather = savedCity;
+  } catch (e) {}
+  focusStatus.addEventListener("click", function () {
+    lastIn = tnow();
+    openNamed("Focus", C, HY.dock);
+    openA.parent = "Mindfulness";
+  });
+  toyShelf.addEventListener("click", function () {
+    lastIn = tnow();
+    drawToyShelf();
+    toysDialog.showModal();
+  });
+  function drawToyShelf() {
+    var shelf = document.getElementById("toy-favorites");
+    shelf.replaceChildren();
+    var choices = Array.from(activityPicker.options).filter(function (option) {
+      return (
+        option.value != "apps0" &&
+        option.value != "apps1" &&
+        activityAllowed(option.value)
+      );
+    });
+    for (var i = 0; i < 3; i++) {
+      addToySlot(shelf, choices, i);
+    }
+  }
+  function addToySlot(shelf, choices, index) {
+    var row = document.createElement("label");
+    row.append("Toy " + (index + 1));
+    var select = document.createElement("select");
+    select.add(new Option("Choose a toy", ""));
+    choices.forEach(function (choice) {
+      var option = new Option(choice.textContent, choice.value);
+      option.disabled =
+        favorites.includes(choice.value) && favorites[index] != choice.value;
+      select.add(option);
+    });
+    select.value = favorites[index] || "";
+    select.addEventListener("change", function () {
+      favorites[index] = select.value;
+      lsSet("neurobox_favorites", JSON.stringify(favorites));
+      drawToyShelf();
+      shelf.children[index].querySelector("select").focus();
+    });
+    row.append(select);
+    var play = document.createElement("button");
+    play.type = "button";
+    play.textContent = "Play";
+    play.disabled = !select.value;
+    play.addEventListener("click", function () {
+      toysDialog.close();
+      lastIn = tnow();
+      goPage(select.value);
+    });
+    row.append(play);
+    shelf.append(row);
+  }
+  cityButton.addEventListener("click", function () {
+    lastIn = tnow();
+    cityStatus.textContent = manualWeather
+      ? "Selected: " + manualWeather.name
+      : "";
+    cityDialog.showModal();
+  });
+  document
+    .getElementById("device-location")
+    .addEventListener("click", function () {
+      cityDialog.close();
+      lastIn = tnow();
+      wxFetch();
+    });
+  var citySearchId = 0;
+  document
+    .getElementById("city-search")
+    .addEventListener("submit", async function (event) {
+      event.preventDefault();
+      var term = document.getElementById("city-name").value.trim();
+      if (term.length < 2) return;
+      var request = ++citySearchId;
+      cityResults.replaceChildren();
+      cityStatus.textContent = "Searching…";
+      try {
+        var response = await fetch(
+          "https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&name=" +
+            encodeURIComponent(term),
+        );
+        if (!response.ok) throw new Error("City search failed");
+        var reply = await response.json();
+        if (request != citySearchId) return;
+        cityStatus.textContent =
+          reply.results && reply.results.length
+            ? "Choose a match"
+            : "No matches. Try a nearby city.";
+        (reply.results || []).forEach(function (city) {
+          if (
+            !Number.isFinite(city.latitude) ||
+            !Number.isFinite(city.longitude)
+          )
+            return;
+          var label = [city.name, city.admin1, city.country]
+            .filter(Boolean)
+            .join(", ");
+          var option = document.createElement("button");
+          option.type = "button";
+          option.textContent = label;
+          option.addEventListener("click", function () {
+            manualWeather = {
+              name: city.name,
+              lat: city.latitude,
+              lon: city.longitude,
+            };
+            lsSet("neurobox_weather_city", JSON.stringify(manualWeather));
+            cityDialog.close();
+            WX.st = "idle";
+            WX.city = city.name;
+            WX.tt = Date.now();
+            WX.lat = city.latitude;
+            WX.lon = city.longitude;
+            wxGet();
+          });
+          cityResults.append(option);
+        });
+      } catch (e) {
+        if (request == citySearchId)
+          cityStatus.textContent = "City search is unavailable. Try again.";
+      }
+    });
   if (demo) {
     document.querySelector(".desktop-navigation h1").textContent =
       "Neuro-Box Free Demo";
@@ -1305,7 +1451,7 @@
   homeButton.addEventListener("click", goHome);
   weatherButton.addEventListener("click", function () {
     lastIn = tnow();
-    wxFetch();
+    refreshWeather();
   });
   activityPicker.addEventListener("change", function () {
     if (!navigationReady()) return;
@@ -1322,6 +1468,21 @@
     var showWeather =
       ready && !openA && !OV && !OVH && PG == "apps0" && Math.abs(px) < 0.03;
     var pendingWeather = WX.st == "locating" || WX.st == "loading";
+    var focusShown =
+      ready && !OV && (!openA || openA.n != "Focus") && FO.st != "idle";
+    if (focusStatus.hidden == focusShown) focusStatus.hidden = !focusShown;
+    if (focusShown) {
+      var focusLabel =
+        (FO.st == "run" ? "Focus active · " : "Break · ") +
+        fmt(Math.max(0, Math.ceil(FO.rem)));
+      if (focusStatus.textContent != focusLabel)
+        focusStatus.textContent = focusLabel;
+    }
+    if (toyShelf.hidden == showWeather) toyShelf.hidden = !showWeather;
+    var showCity = showWeather && wifi && !pendingWeather;
+    if (cityButton.hidden == showCity) cityButton.hidden = !showCity;
+    var cityLabel = WX.temp == null ? "Choose city" : "City";
+    if (cityButton.textContent != cityLabel) cityButton.textContent = cityLabel;
     var weatherHidden = !showWeather || WX.temp != null;
     var weatherDisabled = !wifi || pendingWeather;
     if (weatherButton.hidden != weatherHidden)
@@ -1846,6 +2007,11 @@
       wxLocationError("unavailable");
       return;
     }
+    if (manualWeather) {
+      manualWeather = null;
+      WX.city = "";
+      lsSet("neurobox_weather_city", "null");
+    }
     WX.lat = lat;
     WX.lon = lon;
     GPS.fix = 1;
@@ -1856,6 +2022,12 @@
     if (error) wxLocationError(error);
     else wxLocationReady(lat, lon);
   };
+  function refreshWeather() {
+    if (!manualWeather) return wxFetch();
+    if (!wifi || WX.st == "locating" || WX.st == "loading") return;
+    WX.tt = Date.now();
+    wxGet();
+  }
   function wxFetch() {
     if (!wifi || WX.st == "locating" || WX.st == "loading") return;
     WX.tt = Date.now();
@@ -1887,6 +2059,8 @@
   }
   function wxGet() {
     WX.st = "loading";
+    var requestTime = WX.tt;
+    var manual = manualWeather;
     var la = WX.lat.toFixed(3),
       lo = WX.lon.toFixed(3);
     fetch(
@@ -1900,6 +2074,7 @@
         return r.json();
       })
       .then(function (j) {
+        if (WX.tt != requestTime) return;
         WX.temp = Math.round(j.current.temperature_2m);
         WX.code = j.current.weather_code;
         WX.day = j.current.is_day;
@@ -1941,9 +2116,11 @@
         );
       })
       .catch(function () {
+        if (WX.tt != requestTime) return;
         WX.st = WX.temp != null ? "cached" : "error";
         WX.err = "WEATHER UNAVAILABLE RIGHT NOW";
       });
+    if (manual) return;
     fetch(
       "https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" +
         la +
@@ -1955,6 +2132,7 @@
         return r.json();
       })
       .then(function (j) {
+        if (WX.tt != requestTime || manualWeather) return;
         var c = j.city || j.locality || j.principalSubdivision || "";
         if (c) {
           WX.city = c;
@@ -2520,7 +2698,7 @@
   }
   function weUp(p, d) {
     if (d.moved) return;
-    if (WX.temp == null || Date.now() - WX.t > 300000) wxFetch();
+    if (WX.temp == null || Date.now() - WX.t > 300000) refreshWeather();
     if (WX.temp != null) {
       WE.f = !WE.f;
       tone(700, 0.05, 0.08);
@@ -3777,6 +3955,34 @@
   function foTotal() {
     return FO.st == "break" ? FO.brk : FO.mini ? 120 : FO.len * 60;
   }
+  function mindfulDraw() {
+    T("MINDFULNESS", C, 104, 30);
+    pill(
+      C,
+      188,
+      265,
+      48,
+      FO.st == "idle" ? "FOCUS SESSION" : "VIEW SESSION",
+      false,
+    );
+    pill(C, 259, 265, 48, "OPEN CALM SPACE", false);
+    T("QUICK RESET", C, 333, 23);
+    pill(235, 392, 117, 46, "30 SEC", false);
+    pill(365, 392, 117, 46, "60 SEC", false);
+  }
+  function mindfulUp(p, d) {
+    if (d.moved) return;
+    if (inBox(p, C, 188, 265, 48)) {
+      openA.n = "Focus";
+      openA.parent = "Mindfulness";
+      return;
+    }
+    if (inBox(p, C, 259, 265, 48)) {
+      OV = { t: now };
+    } else if (inBox(p, 235, 392, 117, 46) || inBox(p, 365, 392, 117, 46)) {
+      OV = { t: now, duration: p[0] < C ? 30 : 60 };
+    }
+  }
   function foDraw() {
     T("FOCUS", C, 104, 26, "rgba(255,255,255,.75)");
     var Rr = 205,
@@ -3890,7 +4096,7 @@
     FO.mini = !!mini;
     FO.st = "run";
     FO.rem = mini ? 120 : (len || FO.len) * 60;
-    say(mini ? "JUST 2 MINUTES · YOU GOT THIS" : "FOCUS ON · PHONE QUIET");
+    say(mini ? "JUST 2 MINUTES · YOU GOT THIS" : "FOCUS ACTIVE");
     heart(true);
   }
   function foBreak() {
@@ -4187,7 +4393,7 @@
       cyc = el % 10,
       inh = cyc < 4,
       k = inh ? ease(cyc / 4) : 1 - ease((cyc - 4) / 6),
-      r = 70 + k * 110;
+      r = MOT ? 70 + k * 110 : 120;
     x.globalAlpha = fa;
     x.fillStyle = "#000";
     x.fillRect(-20, -OY - 20, W + 40, H + 40);
@@ -4204,6 +4410,8 @@
     x.stroke();
     x.globalAlpha = fa * 0.9;
     T(inh ? "BREATHE IN" : "BREATHE OUT", C, C, 30, "#fff");
+    if (OV.duration)
+      T(fmt(Math.max(0, Math.ceil(OV.duration - el))), C, C + 44, 19, "#fff");
     x.globalAlpha = fa * cl((el - 6) / 2, 0, 1) * 0.5;
     T("TAP WHEN YOU'RE READY", C, 500, 15);
     if (PR || TM.st == "done" || (LV.ev && LV.ev.rem <= 0)) {
@@ -5160,6 +5368,7 @@
     Gallery: { d: gaDraw, mv: gaMove, up: gaUp },
     Calculator: { d: caDraw, up: caUp },
     Focus: { d: foDraw, up: foUp },
+    Mindfulness: { d: mindfulDraw, up: mindfulUp },
     Phone: { d: phDraw, up: phUp },
     Home: { d: hmDraw, dn: hmDown, mv: hmMove, up: hmUp },
     PC: { d: pcDraw },
@@ -7455,6 +7664,10 @@
     yardGroundCache = null;
     layoutHome();
     stage.style.setProperty(
+      "--toys-y",
+      insets.t + ((H - 157) * K * availableHeight) / cv.height + "px",
+    );
+    stage.style.setProperty(
       "--weather-y",
       insets.t + (HY.wx * K * availableHeight) / cv.height + "px",
     );
@@ -7868,7 +8081,7 @@
       return true;
     }
     if (Math.abs(p[1] - HY.wx) < 24 && Math.abs(p[0] - C) < 250) {
-      if (WX.temp == null && wifi) wxFetch();
+      if (WX.temp == null && wifi) refreshWeather();
       else openApp(0, appIdx("Weather"));
       return true;
     }
@@ -8066,6 +8279,10 @@
     try {
       updateNavigation();
       now = ts / 1000;
+      if (OV && OV.duration && now - OV.t >= OV.duration) {
+        OV = null;
+        say("RESET COMPLETE");
+      }
       var dt = Math.min(0.05, now - (last || now));
       last = now;
       x.setTransform(K, 0, 0, K, 0, 0);
@@ -8861,6 +9078,11 @@
     if (MOT == null) MOT = true;
     rollDay();
     wxLoad();
+    if (manualWeather) {
+      WX.lat = manualWeather.lat;
+      WX.lon = manualWeather.lon;
+      WX.city = manualWeather.name;
+    }
     spCallback();
   })();
   setInterval(function () {
@@ -8908,14 +9130,15 @@
       ["1 HOUR", 3600],
     ],
     BGN = ["SUNSET", "OCEAN", "NIGHT SKY", "CITY", "FOREST"],
-    HOMEI = { Focus: 1, Calm: 1, Games: 1, Phone: 0, Music: 0, Weather: 0 },
-    HOMEO = ["Focus", "Calm", "Games", "Phone", "Music", "Weather"],
+    HOMEI = { Mindfulness: 1, Games: 1, Phone: 0, Music: 0, Weather: 0 },
+    HOMEO = ["Mindfulness", "Games", "Phone", "Music", "Weather"],
     GLY = {
       Settings: "gear",
       Music: "note",
       Weather: "sun",
       Focus: "focus",
       Calm: "calm",
+      Mindfulness: "calm",
       Phone: "phone",
       Games: "pad",
     };
@@ -9003,7 +9226,7 @@
       return true;
     }
     if (Math.abs(p[1] - HY.wx) < 24 && Math.abs(p[0] - C) < 250) {
-      if (WX.temp == null && wifi) wxFetch();
+      if (WX.temp == null && wifi) refreshWeather();
       else openNamed("Weather", C, HY.wx);
       return true;
     }
@@ -10425,7 +10648,7 @@
       return true;
     }
     if (Math.abs(p[1] - HY.wx) < 24 && Math.abs(p[0] - C) < 250) {
-      if (WX.temp == null && wifi) wxFetch();
+      if (WX.temp == null && wifi) refreshWeather();
       else openNamed("Weather", C, HY.wx);
       return true;
     }
@@ -13785,6 +14008,41 @@
     }
   }
   var yardGroundCache;
+  function yardSeasonDetail() {
+    var date = new Date();
+    var month = date.getMonth() + 1;
+    var day = date.getDate();
+    var cx = HOUSE.x - 52,
+      cy = gndY(cx) - 7;
+    x.save();
+    if (month == 10 && day >= 24) {
+      x.fillStyle = "#ef8b42";
+      x.beginPath();
+      x.ellipse(cx, cy, 10, 7, 0, 0, TAU);
+      x.fill();
+      x.fillStyle = "#85a76e";
+      x.fillRect(cx - 1, cy - 10, 2, 4);
+    } else if (month == 12 && day >= 20 && day <= 27) {
+      x.fillStyle = "#ffe6a1";
+      for (var i = 0; i < 5; i++) {
+        circ(HOUSE.x - 30 + i * 15, gndY(HOUSE.x) - 45, 2.5);
+        x.fill();
+      }
+    } else {
+      x.fillStyle =
+        month >= 3 && month <= 5
+          ? "#e69cbf"
+          : month >= 6 && month <= 8
+            ? "#e6c75e"
+            : month >= 9 && month <= 11
+              ? "#c68b55"
+              : "#d5e9f2";
+      circ(cx, cy, 4.5);
+      circ(cx + 6, cy + 2, 2.3);
+      x.fill();
+    }
+    x.restore();
+  }
   function yardGround() {
     var i;
     if (
@@ -14116,6 +14374,7 @@
     yardSky();
     yardGround();
     yardHouse();
+    yardSeasonDetail();
     yardPlant();
     _dh3();
   };

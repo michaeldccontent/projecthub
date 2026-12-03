@@ -80,11 +80,38 @@
           >
             Allow location for weather
           </button>
+          <button id="city-button" type="button" hidden>Choose city</button>
           <p id="weather-status" role="status"></p>
         </div>
+        <button id="focus-status" type="button" hidden></button>
+        <button id="toy-shelf" type="button" hidden>Toy Shelf</button>
         <button id="home-button" type="button" hidden>Home</button>
       </div>
     </main>
+    <dialog id="toys-dialog" aria-labelledby="toys-title">
+      <h2 id="toys-title">Pip’s Toy Shelf</h2>
+      <p>Choose up to three favorites.</p>
+      <div id="toy-favorites"></div>
+      <form method="dialog"><button>Close</button></form>
+    </dialog>
+    <dialog id="city-dialog" aria-labelledby="city-title">
+      <h2 id="city-title">Weather location</h2>
+      <form id="city-search">
+        <label for="city-name">City name</label>
+        <input
+          id="city-name"
+          type="search"
+          required
+          minlength="2"
+          maxlength="100"
+        />
+        <button type="submit">Search</button>
+      </form>
+      <p id="city-status" role="status"></p>
+      <div id="city-results"></div>
+      <button id="device-location" type="button">Use device location</button>
+      <form method="dialog"><button>Close</button></form>
+    </dialog>
     <script defer src="startup.js"></script>
     <script defer src="app.js"></script>
   </body>
