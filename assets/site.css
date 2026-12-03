@@ -1353,3 +1353,26 @@ footer a:hover {
     grid-template-columns: 1fr;
   }
 }
+
+.faq-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.faq-list details {
+  padding: 0 18px;
+  border: 1px solid var(--faint);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.faq-list summary {
+  padding: 12px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.faq-list details p {
+  margin: 0 0 16px;
+}
