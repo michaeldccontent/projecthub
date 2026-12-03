@@ -1,4 +1,4 @@
-const CACHE = "neurobox-v4";
+const CACHE = "neurobox-v5";
 const FILES = [
   "./",
   "index.html",

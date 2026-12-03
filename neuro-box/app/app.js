@@ -1296,6 +1296,8 @@
     }
   });
 
+  var NAV_BOTTOM = 70;
+
   function drawArrows() {
     var k = posOf(),
       n = VIS().length;
@@ -1305,7 +1307,7 @@
     ].forEach(function (a) {
       if (a[1] < 0 ? k <= 0 : k >= n - 1) return;
       var X = a[0],
-        Y = H - 70,
+        Y = H - NAV_BOTTOM,
         dr = a[1],
         pr = drag && drag.kind == "arrow" && drag.dir == dr;
       x.strokeStyle = pr ? ACC : "rgba(255,255,255,.6)";
@@ -7306,14 +7308,13 @@
     cv.style.height = availableHeight + "px";
     cv.style.left = left + "px";
     cv.style.top = insets.t + "px";
-    stage.style.setProperty(
-      "--canvas-right",
-      bounds.width - left - canvasWidth + "px",
-    );
-    stage.style.setProperty("--canvas-top", insets.t + "px");
-
     K = cv.width / W;
     H = Math.max(1000, (W * cv.height) / cv.width);
+    stage.style.setProperty("--nav-center-x", left + canvasWidth / 2 + "px");
+    stage.style.setProperty(
+      "--nav-center-y",
+      insets.t + ((H - NAV_BOTTOM) * K * availableHeight) / cv.height + "px",
+    );
     OY = (H - W) / 2;
     PCACHE = {};
     layoutHome();
@@ -7333,7 +7334,7 @@
     );
   }
   function AYP() {
-    return H - 70 - SQO;
+    return H - NAV_BOTTOM - SQO;
   }
   function APPOY() {
     return openA &&

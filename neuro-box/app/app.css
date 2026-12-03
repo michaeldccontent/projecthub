@@ -37,8 +37,9 @@ body {
 
 #home-button {
   position: absolute;
-  top: calc(var(--canvas-top, 0px) + 18px);
-  right: calc(var(--canvas-right, 0px) + 20px);
+  top: var(--nav-center-y);
+  left: var(--nav-center-x);
+  transform: translate(-50%, -50%);
   min-height: 44px;
   padding: 0 12px;
   border: 1px solid #999;
