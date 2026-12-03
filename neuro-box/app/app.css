@@ -35,6 +35,58 @@ body {
   touch-action: none;
 }
 
+/* Keep keyboard focus visible without outlining the entire canvas on touch. */
+#cv:focus {
+  outline: none;
+}
+
+#cv:focus-visible {
+  outline: 2px dashed #aaa;
+  outline-offset: -3px;
+}
+
+.weather-control {
+  position: absolute;
+  top: var(--weather-y);
+  left: var(--nav-center-x);
+  width: min(88%, 340px);
+  transform: translate(-50%, -22px);
+  text-align: center;
+  pointer-events: none;
+}
+
+#weather-button {
+  min-height: 44px;
+  padding: 0 10px;
+  color: #ddd;
+  background: transparent;
+  border: 0;
+  font:
+    16px "Bebas Neue",
+    Impact,
+    sans-serif;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+#weather-button:disabled {
+  cursor: default;
+}
+
+#weather-status {
+  margin: 0;
+  color: #ddd;
+  font:
+    12px system-ui,
+    sans-serif;
+  background: #111;
+}
+
+#weather-status:empty {
+  display: none;
+}
+
 #home-button {
   position: absolute;
   top: var(--nav-center-y);

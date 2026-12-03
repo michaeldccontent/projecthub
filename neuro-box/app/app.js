@@ -653,7 +653,7 @@
     SSID = "HOME-5G",
     HD = 0,
     MAGH = 0,
-    GPS = { on: 0, fix: 0, h: 0, t: -99 },
+    GPS = { fix: 0, h: 0, t: -99 },
     hasCompass = false;
   function glyph(g, lw) {
     x.strokeStyle = "#fff";
@@ -1284,6 +1284,8 @@
     updateNavigation();
   }
   var homeButton = document.getElementById("home-button");
+  var weatherButton = document.getElementById("weather-button");
+  var weatherStatus = document.getElementById("weather-status");
   var activityPicker = document.getElementById("activity-picker");
   var stage = document.getElementById("stage");
   if (demo) {
@@ -1301,6 +1303,10 @@
   }
 
   homeButton.addEventListener("click", goHome);
+  weatherButton.addEventListener("click", function () {
+    lastIn = tnow();
+    wxFetch();
+  });
   activityPicker.addEventListener("change", function () {
     if (!navigationReady()) return;
     var position = VIS().indexOf(PAGES.indexOf(activityPicker.value));
@@ -1313,16 +1319,39 @@
 
   function updateNavigation() {
     var ready = navigationReady();
-    homeButton.hidden = !ready;
-    activityPicker.disabled = !ready;
+    var showWeather =
+      ready && !openA && !OV && !OVH && PG == "apps0" && Math.abs(px) < 0.03;
+    var pendingWeather = WX.st == "locating" || WX.st == "loading";
+    var weatherHidden = !showWeather || WX.temp != null;
+    var weatherDisabled = !wifi || pendingWeather;
+    if (weatherButton.hidden != weatherHidden)
+      weatherButton.hidden = weatherHidden;
+    if (weatherButton.disabled != weatherDisabled)
+      weatherButton.disabled = weatherDisabled;
+    var weatherLabel = !wifi
+      ? "Weather offline"
+      : pendingWeather
+        ? WX.st == "locating"
+          ? "Finding your location…"
+          : "Loading weather…"
+        : WX.err
+          ? "Retry weather"
+          : "Allow location for weather";
+    if (weatherButton.textContent != weatherLabel)
+      weatherButton.textContent = weatherLabel;
+    var status =
+      showWeather && WX.temp == null && wifi && !pendingWeather ? WX.err : "";
+    if (weatherStatus.textContent != status) weatherStatus.textContent = status;
+    if (homeButton.hidden == ready) homeButton.hidden = !ready;
+    if (activityPicker.disabled == ready) activityPicker.disabled = !ready;
     if (activityPicker.value != PG) activityPicker.value = PG;
-    Array.from(activityPicker.options).forEach(function (option) {
+    for (var option of activityPicker.options) {
       var available =
         activityAllowed(option.value) &&
         (option.value == "apps0" || EN[option.value]);
-      option.hidden = !available;
-      option.disabled = !available;
-    });
+      if (option.hidden == available) option.hidden = !available;
+      if (option.disabled == available) option.disabled = !available;
+    }
   }
 
   window.addEventListener("keydown", function (e) {
@@ -1802,6 +1831,7 @@
     return (h % 12 || 12) + (h < 12 ? "AM" : "PM");
   }
   function wxFetch() {
+    if (!wifi) return;
     if (!navigator.geolocation) {
       WX.st = "denied";
       WX.err = "NO LOCATION ON THIS DEVICE";
@@ -1810,18 +1840,24 @@
     if (WX.st == "locating" || WX.st == "loading") return;
     WX.tt = Date.now();
     WX.st = "locating";
+    WX.err = "";
     navigator.geolocation.getCurrentPosition(
       function (pos) {
         WX.lat = pos.coords.latitude;
         WX.lon = pos.coords.longitude;
+        GPS.fix = 1;
+        if (pos.coords.heading != null && (pos.coords.speed || 0) > 0.7) {
+          GPS.h = pos.coords.heading;
+          GPS.t = tnow();
+        }
         wxGet();
       },
       function (e) {
         WX.st = WX.temp != null ? "cached" : "denied";
         WX.err =
           e.code == 1
-            ? "ALLOW LOCATION FOR WEATHER"
-            : "COULD NOT FIND YOUR LOCATION";
+            ? "Allow location in your device or browser settings."
+            : "Could not find your location.";
       },
       { maximumAge: 600000, timeout: 20000 },
     );
@@ -7047,13 +7083,15 @@
       )
         spPoll();
       if (
+        WX.lat != null &&
         WX.st != "denied" &&
         WX.st != "locating" &&
         WX.st != "loading" &&
         Date.now() - WX.t > 900000 &&
         Date.now() - (WX.tt || 0) > 120000
       ) {
-        wxFetch();
+        WX.tt = Date.now();
+        wxGet();
       }
     }
     var gx2 = tiltOn ? ttx : 0,
@@ -7351,7 +7389,8 @@
     };
   }
   function fit() {
-    var dpr = Math.min(3, window.devicePixelRatio || 1);
+    var mobileView = matchMedia("(pointer: coarse)").matches || !demo;
+    var dpr = Math.min(mobileView ? 2 : 3, window.devicePixelRatio || 1);
     var insets = safeIns();
     var viewport = window.visualViewport;
     var bounds = stage.getBoundingClientRect();
@@ -7386,7 +7425,12 @@
     );
     OY = (H - W) / 2;
     PCACHE = {};
+    yardGroundCache = null;
     layoutHome();
+    stage.style.setProperty(
+      "--weather-y",
+      insets.t + (HY.wx * K * availableHeight) / cv.height + "px",
+    );
     BWC[1] = H / 2 + 30;
     bwInit();
     if (typeof rack == "function" && balls) rack();
@@ -7417,6 +7461,7 @@
       : OY;
   }
   function perim(ins) {
+    ins = Math.round(ins * 4) / 4;
     var key = ins.toFixed(1) + "_" + H.toFixed(0);
     if (PCACHE[key]) return PCACHE[key];
     var r = Math.max(8, RC - ins),
@@ -7638,20 +7683,7 @@
   }
   function weatherRow() {
     var y = HY.wx;
-    if (WX.temp == null) {
-      T(
-        wifi
-          ? WX.st == "denied"
-            ? "TAP TO ALLOW LOCATION FOR WEATHER"
-            : "TAP FOR YOUR WEATHER"
-          : "OFFLINE",
-        C,
-        y,
-        18,
-        "rgba(255,255,255,.5)",
-      );
-      return;
-    }
+    if (WX.temp == null) return;
     var tc = function (v) {
         return WE.f ? v + "°" : Math.round((v - 32) / 1.8) + "°";
       },
@@ -8098,29 +8130,6 @@
       MAGH = (360 - e.alpha) % 360;
     }
   });
-  function gpsStart() {
-    if (WX.temp == null || Date.now() - WX.t > 900000) wxFetch();
-    if (GPS.on || !navigator.geolocation) return;
-    GPS.on = 1;
-    try {
-      navigator.geolocation.watchPosition(
-        function (pos) {
-          var c = pos.coords;
-          GPS.fix = 1;
-          GPS.lat = c.latitude;
-          GPS.lon = c.longitude;
-          if (c.heading != null && !isNaN(c.heading) && (c.speed || 0) > 0.7) {
-            GPS.h = c.heading;
-            GPS.t = tnow();
-          }
-        },
-        function () {
-          GPS.fix = 0;
-        },
-        { enableHighAccuracy: true, maximumAge: 2000 },
-      );
-    } catch (e) {}
-  }
   window.addEventListener("deviceorientation", function (e) {
     if (e.webkitCompassHeading != null) {
       hasCompass = true;
@@ -8162,7 +8171,7 @@
   }
   cv.addEventListener("pointerdown", function (e) {
     e.preventDefault();
-    cv.focus({ preventScroll: true });
+    if (e.pointerType == "mouse") cv.focus({ preventScroll: true });
     A();
     askTilt();
     try {
@@ -8177,7 +8186,6 @@
     hy = p[1];
     now = t;
     if (mode == "off") {
-      gpsStart();
       rip.push({ x: p[0], y: p[1], t: t });
       mode = "boot";
       bootT = t;
@@ -10166,9 +10174,6 @@
   mode = "boot";
   bootT = performance.now() / 1000 + 0.25;
   played = 0;
-  try {
-    gpsStart();
-  } catch (e) {}
   // ---- frame lines ripple and bend where you touch
   var FRP = [];
   function frameTouch(fx, fy) {
@@ -13380,53 +13385,71 @@
       }
     }
   }
+  var yardGroundCache;
   function yardGround() {
     var i;
+    if (
+      !yardGroundCache ||
+      yardGroundCache.height != H ||
+      yardGroundCache.level != HY.gnd
+    ) {
+      var ground = new Path2D();
+      ground.moveTo(0, gndY(0));
+      for (i = 10; i <= W; i += 10) ground.lineTo(i, gndY(i));
+      ground.lineTo(W, H);
+      ground.lineTo(0, H);
+      ground.closePath();
+
+      var specks = new Path2D();
+      for (i = 0; i < 60; i++) {
+        var sx = rnd(i + 300) * W;
+        var sy = HY.gnd + 12 + rnd(i + 400) * (H - HY.gnd);
+        var radius = 1 + rnd(i + 500) * 1.6;
+        specks.moveTo(sx + radius, sy);
+        specks.arc(sx, sy, radius, 0, TAU);
+      }
+
+      var ridge = new Path2D();
+      ridge.moveTo(40, gndY(40));
+      for (i = 48; i <= 560; i += 8) ridge.lineTo(i, gndY(i));
+      var gradient = x.createLinearGradient(0, HY.gnd - 10, 0, H);
+      gradient.addColorStop(0, "rgba(16,16,16,.97)");
+      gradient.addColorStop(1, "rgba(5,5,5,.98)");
+      yardGroundCache = {
+        height: H,
+        level: HY.gnd,
+        ground,
+        specks,
+        ridge,
+        gradient,
+      };
+    }
     x.save();
     frameRR(47);
     x.clip();
-    x.beginPath();
-    x.moveTo(0, gndY(0));
-    for (i = 0; i <= 600; i += 10) x.lineTo(i, gndY(i));
-    x.lineTo(600, H);
-    x.lineTo(0, H);
-    x.closePath();
-    var g = x.createLinearGradient(0, HY.gnd - 10, 0, H);
-    g.addColorStop(0, "rgba(16,16,16,.97)");
-    g.addColorStop(1, "rgba(5,5,5,.98)");
-    x.fillStyle = g;
-    x.fill();
+    x.fillStyle = yardGroundCache.gradient;
+    x.fill(yardGroundCache.ground);
     x.fillStyle = "rgba(255,255,255,.07)";
-    for (i = 0; i < 60; i++) {
-      var sx = rnd(i + 300) * 600,
-        sy = HY.gnd + 12 + rnd(i + 400) * (H - HY.gnd);
-      circ(sx, sy, 1 + rnd(i + 500) * 1.6);
-      x.fill();
-    }
+    x.fill(yardGroundCache.specks);
     x.restore();
     x.strokeStyle = "rgba(255,255,255,.45)";
     x.lineWidth = 2;
-    x.beginPath();
-    for (i = 40; i <= 560; i += 8) {
-      var yy = gndY(i);
-      i == 40 ? x.moveTo(i, yy) : x.lineTo(i, yy);
-    }
-    x.stroke();
+    x.stroke(yardGroundCache.ridge);
     x.strokeStyle = "rgba(120,200,120,.55)";
     x.lineWidth = 1.6;
     x.lineCap = "round";
+    x.beginPath();
     for (i = 48; i <= 552; i += 17) {
       if (Math.abs(i - HOUSE.x) < 50 || Math.abs(i - PLANT.x) < 26) continue;
-      var b = gndY(i),
-        sw = MOT ? Math.sin(now * 1.5 + i * 0.1) * 2 : 0,
-        hh = 5 + rnd(i) * 8;
-      x.beginPath();
+      var b = gndY(i);
+      var sw = MOT ? Math.sin(now * 1.5 + i * 0.1) * 2 : 0;
+      var hh = 5 + rnd(i) * 8;
       x.moveTo(i, b);
       x.lineTo(i - 2 + sw, b - hh);
       x.moveTo(i + 3, b);
       x.lineTo(i + 4 + sw, b - hh * 0.7);
-      x.stroke();
     }
+    x.stroke();
   }
   function yardHouse() {
     var hx0 = HOUSE.x,
