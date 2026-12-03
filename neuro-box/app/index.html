@@ -187,7 +187,19 @@ function goHome(){
 window.addEventListener('keydown',function(e){
   if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||mode!='home')return;
   if(e.target&&(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.target.isContentEditable))return;
-  if(e.key=='Home'){e.preventDefault();goHome();}
+  // Do not intercept an active alarm or modal prompt.
+  if(AL.ring||PR||TM.st=='done')return;
+  if(e.key=='Home'){e.preventDefault();goHome();return;}
+  if(e.key=='Escape'){
+    if(OV||openA){e.preventDefault();goHome();}
+    return;
+  }
+  // Arrow navigation is limited to launcher pages, not active games.
+  if(!openA&&!OV&&page<=1&&(e.key=='ArrowLeft'||e.key=='ArrowRight')){
+    e.preventDefault();
+    lastIn=tnow();
+    setPos(posOf()+(e.key=='ArrowRight'?1:-1));
+  }
 });
 
 function drawArrows(){var k=posOf(),n=VIS().length;[[92,-1],[508,1]].forEach(function(a){if(a[1]<0?k<=0:k>=n-1)return;var X=a[0],Y=H-70,dr=a[1],pr=drag&&drag.kind=='arrow'&&drag.dir==dr;x.strokeStyle=pr?ACC:'rgba(255,255,255,.6)';x.lineWidth=2;circ(X,Y,BT?26:22);x.stroke();x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(X-3*dr,Y-7);x.lineTo(X+4*dr,Y);x.lineTo(X-3*dr,Y+7);x.stroke();});}
