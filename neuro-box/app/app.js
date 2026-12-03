@@ -1016,17 +1016,6 @@
     drawCompass();
     x.globalAlpha = 1;
   }
-  function winsLine() {
-    return (
-      STK.streak +
-      (STK.today ? 1 : 0) +
-      " FOCUS DAYS · " +
-      Math.floor(STK.min) +
-      " MIN · " +
-      STK.wins +
-      (STK.wins == 1 ? " WIN" : " WINS")
-    );
-  }
   function statusLine() {
     var m = "";
     if (FO.st == "run" || FO.st == "break")
@@ -1044,7 +1033,6 @@
       m = m ? m + " · LEAVE " + lv : "LEAVE IN " + lv + " · " + LV.ev.name;
     }
     if (m) T(m, C, 206, 18, ACC);
-    else T(winsLine(), C, 206, 16, "rgba(255,255,255,.5)");
   }
   function lvTick(dt) {
     if (!LV.ev) return;
@@ -7834,21 +7822,32 @@
     x.closePath();
     x.fill();
   }
+  function homeClock(tm, ap) {
+    var clockSize = 150;
+    x.font = FS(clockSize);
+    var w1 = x.measureText(tm).width;
+    x.font = FS(46);
+    var w2 = x.measureText(ap).width;
+    if (w1 + w2 + 12 > 480) {
+      clockSize = Math.floor((clockSize * (480 - w2 - 12)) / w1);
+      x.font = FS(clockSize);
+      w1 = x.measureText(tm).width;
+    }
+    var sx = C - (w1 + 12 + w2) / 2;
+    TL(tm, sx, HY.clock, clockSize);
+    TL(ap, sx + w1 + 12, HY.clock + 26, 46, "#fff");
+  }
   function weatherRow() {
-    var y = HY.wx;
     if (WX.temp == null) return;
-    var tc = function (v) {
-        return WE.f ? v + "°" : Math.round((v - 32) / 1.8) + "°";
-      },
-      s =
-        tc(WX.temp) +
-        "   " +
-        wxDesc(WX.code) +
-        (WX.city ? "   ·   " + WX.city.toUpperCase() : "");
-    x.font = FS(22);
-    var w = Math.min(470, x.measureText(s).width);
-    wIcon(wxType(WX.code), C - w / 2 - 10, y, 0.9);
-    fitT(s, C + 18, y + 1, 22, "rgba(255,255,255,.85)", 470);
+    var y = HY.wx,
+      temp = WE.f ? WX.temp : Math.round((WX.temp - 32) / 1.8),
+      conditions = temp + "°  " + wxDesc(WX.code);
+    x.font = FS(32);
+    var width = Math.min(400, x.measureText(conditions).width);
+    wIcon(wxType(WX.code), C - width / 2 - 10, y, 1.05);
+    fitT(conditions, C + 18, y, 32, "#fff", 400);
+    if (WX.city)
+      fitT(WX.city.toUpperCase(), C, y + 32, 23, "#fff", 460);
   }
   function musicStrip() {
     var y = HY.mus,
@@ -7993,7 +7992,7 @@
       if (wifi) spConnect();
       return true;
     }
-    if (Math.abs(p[1] - HY.wx) < 24 && Math.abs(p[0] - C) < 250) {
+    if (p[1] > HY.wx - 24 && p[1] < HY.wx + 49 && Math.abs(p[0] - C) < 250) {
       if (WX.temp == null && wifi) refreshWeather();
       else openApp(0, appIdx("Weather"));
       return true;
@@ -8006,13 +8005,7 @@
       tm = h + ":" + pad(d.getMinutes()),
       ap = d.getHours() < 12 ? "AM" : "PM";
     compassTape();
-    x.font = FS(124);
-    var w1 = x.measureText(tm).width;
-    x.font = FS(46);
-    var w2 = x.measureText(ap).width,
-      sx = C - (w1 + 10 + w2) / 2;
-    TL(tm, sx, HY.clock, 124);
-    TL(ap, sx + w1 + 10, HY.clock + 26, 46, "rgba(255,255,255,.85)");
+    homeClock(tm, ap);
     x.save();
     x.translate(0, HY.status - 206);
     statusLine();
@@ -8218,7 +8211,6 @@
         x.lineWidth = 2;
         circ(C, C, 60 + b * 6);
         x.stroke();
-        T("TAP TO START", C, C + 110, 30, "rgba(255,255,255,.75)");
         drawTouch();
       } else if (mode == "boot") {
         x.translate(0, OY);
@@ -9138,7 +9130,7 @@
       if (wifi) spConnect();
       return true;
     }
-    if (Math.abs(p[1] - HY.wx) < 24 && Math.abs(p[0] - C) < 250) {
+    if (p[1] > HY.wx - 24 && p[1] < HY.wx + 49 && Math.abs(p[0] - C) < 250) {
       if (WX.temp == null && wifi) refreshWeather();
       else openNamed("Weather", C, HY.wx);
       return true;
@@ -9151,13 +9143,7 @@
       tm = h + ":" + pad(d.getMinutes()),
       ap = d.getHours() < 12 ? "AM" : "PM";
     compassTape();
-    x.font = FS(124);
-    var w1 = x.measureText(tm).width;
-    x.font = FS(46);
-    var w2 = x.measureText(ap).width,
-      sx = C - (w1 + 10 + w2) / 2;
-    TL(tm, sx, HY.clock, 124);
-    TL(ap, sx + w1 + 10, HY.clock + 26, 46, "rgba(255,255,255,.85)");
+    homeClock(tm, ap);
     x.save();
     x.translate(0, HY.status - 206);
     statusLine();
@@ -10560,7 +10546,7 @@
       openNamed("Music", C, y);
       return true;
     }
-    if (Math.abs(p[1] - HY.wx) < 24 && Math.abs(p[0] - C) < 250) {
+    if (p[1] > HY.wx - 24 && p[1] < HY.wx + 49 && Math.abs(p[0] - C) < 250) {
       if (WX.temp == null && wifi) refreshWeather();
       else openNamed("Weather", C, HY.wx);
       return true;
@@ -10593,19 +10579,6 @@
     }
   }
 
-  // ---- boot: on its own when sound is allowed, otherwise one tap so the heartbeat plays
-  mode = "off";
-  (function () {
-    var a = A();
-    setTimeout(function () {
-      if (mode != "off") return;
-      if (a && a.state == "running") {
-        mode = "boot";
-        bootT = performance.now() / 1000 + 0.1;
-        played = 0;
-      }
-    }, 150);
-  })();
   // ---- Hop speeds up every 10 points
   function hopLv() {
     return Math.floor(dn.sc / 10) + 1;
@@ -14581,11 +14554,11 @@
     }
     var tg = cl((el - 4.4) / 0.8, 0, 1);
     if (tg > 0) {
-      x.globalAlpha = tg * 0.6;
-      x.font = FS(24);
+      x.globalAlpha = tg;
+      x.font = FS(34);
       x.fillStyle = "#fff";
       x.textAlign = "center";
-      x.fillText("A CALM PLACE FOR BUSY MINDS", C, cy + 384);
+      x.fillText("A CALM PLACE FOR BUSY MINDS", C, cy + 392);
       x.globalAlpha = 1;
     }
     if (el > 6.6) {
@@ -14992,11 +14965,11 @@
     }
     var tg = cl((el - 4.4) / 0.8, 0, 1);
     if (tg > 0) {
-      x.globalAlpha = tg * 0.6;
-      x.font = FS(24);
+      x.globalAlpha = tg;
+      x.font = FS(34);
       x.fillStyle = "#fff";
       x.textAlign = "center";
-      x.fillText("A CALM PLACE FOR BUSY MINDS", C, cy + 384);
+      x.fillText("A CALM PLACE FOR BUSY MINDS", C, cy + 392);
       x.globalAlpha = 1;
     }
     if (el > 6.4 && NBX.hum) nbHumStop();

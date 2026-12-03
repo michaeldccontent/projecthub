@@ -58,6 +58,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 110px;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -228,6 +229,9 @@ nav.links a[aria-current="page"] {
 
 /* small phones (iPhone width): keep the logo and menu from overlapping */
 @media (max-width: 480px) {
+  html {
+    scroll-padding-top: 145px;
+  }
   header.top .wrap {
     flex-wrap: wrap;
     gap: 6px 16px;
@@ -331,8 +335,10 @@ hr.line {
 .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  text-align: center;
   gap: 10px;
-  padding: 13px 26px 11px;
+  padding: 12px 26px;
   border: 2px solid #fff;
   border-radius: 999px;
   font-family: var(--display);
@@ -602,7 +608,6 @@ a.card:hover {
 .info-page {
   max-width: 860px;
   padding: clamp(24px, 6vw, 60px) 0;
-  scroll-margin-top: 125px;
 }
 
 .info-page h1 {
