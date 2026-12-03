@@ -1289,6 +1289,7 @@
   var activityPicker = document.getElementById("activity-picker");
   var stage = document.getElementById("stage");
   var focusStatus = document.getElementById("focus-status");
+  var focusComplete = document.getElementById("focus-complete");
   var cityButton = document.getElementById("city-button");
   var cityDialog = document.getElementById("city-dialog");
   var cityResults = document.getElementById("city-results");
@@ -1308,6 +1309,20 @@
     lastIn = tnow();
     openNamed("Focus", C, HY.dock);
     openA.parent = "Mindfulness";
+  });
+  document.getElementById("focus-continue").addEventListener("click", function () {
+    lastIn = tnow();
+    foStart(false, FO.completed == "mini" ? FO.len - 2 : FO.len);
+  });
+  document.getElementById("focus-break").addEventListener("click", function () {
+    lastIn = tnow();
+    foBreak();
+  });
+  document.getElementById("focus-dismiss").addEventListener("click", function () {
+    lastIn = tnow();
+    FO.completed = "";
+    FO.hy = 0;
+    FO.ck = 5400;
   });
   cityButton.addEventListener("click", function () {
     lastIn = tnow();
@@ -1415,6 +1430,9 @@
     var pendingWeather = WX.st == "locating" || WX.st == "loading";
     var focusShown =
       ready && !OV && (!openA || openA.n != "Focus") && FO.st != "idle";
+    var completionShown = ready && !OV && !OVH && !!FO.completed;
+    if (focusComplete.hidden == completionShown)
+      focusComplete.hidden = !completionShown;
     if (focusStatus.hidden == focusShown) focusStatus.hidden = !focusShown;
     if (focusShown) {
       var focusLabel =
@@ -1537,7 +1555,7 @@
         ["INTERNET", "tg"],
         ["HEARTBEAT BOOT", "tg"],
         ["TILT EFFECTS", "tg"],
-        ["COMFORT", "go"],
+        ["SENSORY SETTINGS", "go"],
         ["SLEEP AFTER", "cy"],
         ["THEMES", "go"],
         ["ABOUT", "go"],
@@ -3861,19 +3879,8 @@
       mini: false,
       hy: 0,
       ck: 5400,
-    },
-    FIDG = [
-      "bub",
-      "wrap",
-      "str",
-      "piano",
-      "spin",
-      "zip",
-      "glass",
-      "mar",
-      "sw",
-      "dial",
-    ];
+      completed: "",
+    };
   function dotLine(on, t, y) {
     x.fillStyle = on ? ACC : "rgba(255,255,255,.35)";
     circ(208, y, 5);
@@ -3948,7 +3955,7 @@
     }
     T(
       FO.st == "idle"
-        ? "READY"
+        ? (FO.completed ? "COMPLETE" : "READY")
         : FO.st == "run"
           ? FO.mini
             ? "JUST 2 MINUTES"
@@ -4040,6 +4047,7 @@
     } else foStart(mini);
   }
   function foStart(mini, len) {
+    FO.completed = "";
     FO.mini = !!mini;
     FO.st = "run";
     FO.rem = mini ? 120 : (len || FO.len) * 60;
@@ -4047,33 +4055,12 @@
     heart(true);
   }
   function foBreak() {
+    FO.completed = "";
     FO.st = "break";
     FO.rem = FO.brk;
     FO.mini = false;
-    var ids = FIDG.filter(function (id) {
-      return activityAllowed(id) && EN[id];
-    });
-    chime();
-    if (openA) closeApp(true);
-    if (ids.length) {
-      var id = ids[FO.sess % ids.length];
-      goPage(id);
-      say(
-        "BREAK · 5 MIN · " +
-          id
-            .replace("bub", "BUBBLES")
-            .replace("wrap", "BUBBLE WRAP")
-            .replace("spin", "SPINNER")
-            .replace("zip", "ZIPPER")
-            .replace("mar", "MARBLE")
-            .replace("sw", "SWITCHES")
-            .replace("dial", "DIAL")
-            .replace("piano", "PIANO")
-            .replace("str", "STRINGS")
-            .replace("glass", "GLASS")
-            .toUpperCase(),
-      );
-    } else say("NICE WORK · 5 MIN BREAK");
+    FO.hy = 0;
+    FO.ck = 5400;
   }
   function foUp(p, d) {
     if (d.moved) return;
@@ -4143,20 +4130,10 @@
         STK.today = 1;
         pipQueue("focus");
         win();
-        if (FO.mini) {
-          FO.st = "idle";
-          FO.rem = 0;
-          ask(
-            "mini",
-            "2 MINUTES DONE",
-            "KEEP GOING?",
-            "KEEP GOING",
-            "STOP HERE",
-          );
-        } else {
-          FO.sess++;
-          foBreak();
-        }
+        FO.completed = FO.mini ? "mini" : "full";
+        if (!FO.mini) FO.sess++;
+        FO.st = "idle";
+        FO.rem = 0;
       } else {
         FO.st = "idle";
         FO.hy = 0;
@@ -4193,14 +4170,7 @@
     }
     if (k == "gres") return;
     tone(yes ? 900 : 600, 0.06, 0.1);
-    if (k == "mini") {
-      if (yes) {
-        FO.st = "run";
-        FO.mini = false;
-        FO.rem = (FO.len - 2) * 60;
-        say("NICE · " + (FO.len - 2) + " MORE MIN");
-      } else say("2 MINUTES COUNTS · NICE");
-    } else if (k == "hyper") {
+    if (k == "hyper") {
       if (yes) {
         FO.ck = FO.hy + 1800;
         say("CHECKING AGAIN IN 30 MIN");
@@ -5084,7 +5054,7 @@
     return 170 + i * 72 - CF.sy;
   }
   function cfDraw() {
-    T("COMFORT", C, 104, 30);
+    T("SENSORY SETTINGS", C, 104, 30);
     x.save();
     x.beginPath();
     x.rect(0, 124, W, LISTH(420));
@@ -9562,7 +9532,7 @@
     ["BACKGROUNDS", "go", "Backgrounds"],
     ["HOME ICONS", "go", "Icons"],
     ["GAMES & FIDGETS", "go", "Games"],
-    ["COMFORT", "go", "Comfort"],
+    ["SENSORY SETTINGS", "go", "Comfort"],
     ["PHONE & CONNECTIONS", "go", "Phone"],
     ["BOOT SOUND", "tg", "hb"],
     ["TILT EFFECTS", "tg", "tilt"],
@@ -13119,10 +13089,10 @@
     ],
     ["COMPANION", ["COMPANION", "NAME", "OUTFIT"]],
     [
-      "PLAY & COMFORT",
+      "PLAY & SENSORY",
       [
         "GAMES & FIDGETS",
-        "COMFORT",
+        "SENSORY SETTINGS",
         "TILT EFFECTS",
         "SLEEP AFTER",
         "BOOT SOUND",

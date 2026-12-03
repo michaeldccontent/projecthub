@@ -171,7 +171,8 @@ body {
   }
 }
 
-#focus-status {
+#focus-status,
+#focus-complete {
   position: absolute;
   top: max(6px, env(safe-area-inset-top));
   left: var(--nav-center-x);
@@ -189,6 +190,31 @@ body {
   letter-spacing: 0.03em;
   cursor: pointer;
 }
+#focus-complete {
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  padding: 6px 8px;
+  text-align: center;
+  font: 14px system-ui, sans-serif;
+  cursor: auto;
+}
+
+#focus-complete p {
+  margin: 2px 0 4px;
+}
+
+#focus-complete button {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid #777;
+  border-radius: 8px;
+  background: #242424;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
 #city-button {
   background: #151515;
   border: 1px solid #555;
