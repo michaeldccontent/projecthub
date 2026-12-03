@@ -20,7 +20,6 @@
           <a href="/#projects">Projects</a>
           <a href="/3d-printing/">3D Printing</a>
           <a href="/about/" aria-current="page">About</a>
-          <a href="https://github.com/michaeldccontent">GitHub</a>
         </nav>
       </div>
     </header>
@@ -30,19 +29,36 @@
 
       <section aria-labelledby="what-i-make">
         <h2 id="what-i-make">What I Make</h2>
-        <p><a href="/neuro-box/">Neuro-Box</a> is a space for busy minds. It brings together fidgets, little games, and tools for taking a breather or getting started on a task. Pip, its squishy companion, makes it feel like you’re dropping by to play.</p>
-        <p>I also build <a href="/#projects">electronics projects</a> and design <a href="/3d-printing/">3D prints</a>, from desk accessories to modular storage. When something almost fits or could work a little better, I like seeing what I can make myself.</p>
-      </section>
-
-      <section aria-labelledby="say-hello">
-        <h2 id="say-hello">Say Hello</h2>
-        <p>Have an idea, found something that needs fixing, or want to share what you made with one of my designs? <a href="https://github.com/michaeldccontent/projecthub/issues/new">Send feedback on GitHub</a>.</p>
+        <div class="info-grid project-media-grid">
+          <article class="info-panel project-media-card">
+            <video controls playsinline muted preload="none"
+              poster="/neuro-box/clips/pip-stretch.jpg"
+              aria-label="Silent clip of Pip being stretched and flung across his yard">
+              <source src="/neuro-box/clips/pip-stretch.mp4" type="video/mp4" />
+              <a href="/neuro-box/clips/pip-stretch.mp4">Watch the Pip clip</a>
+            </video>
+            <div>
+              <h3><a href="/neuro-box/">Neuro-Box</a></h3>
+              <p>Fidgets, quick games, and tools for taking a breather or getting started. Pip, the squishy companion in the clip, has a yard of his own.</p>
+            </div>
+          </article>
+          <article class="info-panel project-media-card">
+            <img src="/s3-glucose-display/img/in-range.webp" width="720" height="720"
+              alt="ESP32-S3 glucose display with a round screen and a green in-range indicator"
+              loading="lazy" decoding="async" />
+            <div>
+              <h3><a href="/s3-glucose-display/">S3 Glucose Display</a></h3>
+              <p>A round ESP32-S3 display for checking glucose at a glance. It’s one of the electronics projects I’ve built for my own setup.</p>
+            </div>
+          </article>
+        </div>
+        <p class="about-print-link">I also make practical <a href="/3d-printing/">3D prints</a>, from modular storage to desk mounts and bedside docks.</p>
       </section>
     </main>
     <footer>
       <div class="wrap">
         <div><div class="display">HOBBYHUB</div>Things I build for fun.</div>
-        <div>Made by Michael · <a href="/3d-printing/">3D Printing</a> · <a href="/about/">About</a> · <a href="https://github.com/michaeldccontent">GitHub</a></div>
+        <div>Made by Michael · <a href="/3d-printing/">3D Printing</a> · <a href="/about/">About</a></div>
       </div>
     </footer>
   </body>

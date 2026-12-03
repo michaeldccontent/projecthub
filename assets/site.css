@@ -1293,3 +1293,63 @@ footer a:hover {
     gap: 40px;
   }
 }
+
+/* About project previews and the 3D Printing setup */
+.project-media-grid {
+  margin-top: 16px;
+}
+
+.project-media-card {
+  overflow: hidden;
+  padding: 0;
+}
+
+.project-media-card > video,
+.project-media-card > img {
+  display: block;
+  width: 100%;
+  height: clamp(230px, 48vw, 320px);
+  object-fit: contain;
+  background: #090909;
+}
+
+.project-media-card > div {
+  padding: 20px 24px 24px;
+}
+
+.project-media-card h3 a {
+  text-underline-offset: 0.12em;
+}
+
+.about-print-link {
+  margin-top: 26px;
+}
+
+.info-page .printer-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(16px, 4vw, 36px);
+}
+
+.printer-photo {
+  margin: 0;
+}
+
+.printer-photo img {
+  width: 100%;
+  border-radius: 16px;
+}
+
+.printer-photo figcaption {
+  margin-top: 8px;
+  text-align: right;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@media (max-width: 640px) {
+  .info-page .printer-panel {
+    grid-template-columns: 1fr;
+  }
+}
