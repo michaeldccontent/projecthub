@@ -9392,6 +9392,7 @@
       });
       return c3 + " OF " + GL.length + " ON";
     }
+    if (n == "Pip Outfits") return PIP_OUTFITS[CMP.outfit].label;
     if (n == "Phone") return wifi ? "ONLINE" : "OFFLINE";
     return "OPEN";
   }
@@ -11939,6 +11940,17 @@
   };
   layoutHome();
   // ================= v10: the companion (the app is its house)
+  var PIP_OUTFITS = {
+    auto: { label: "AUTO", art: null },
+    classic: { label: "CLASSIC", art: -1 },
+    bee: { label: "BUMBLEBEE", art: 13 },
+    wizard: { label: "WIZARD", art: 14 },
+    astronaut: { label: "ASTRONAUT", art: 15 },
+    chef: { label: "CHEF", art: 16 },
+    explorer: { label: "EXPLORER", art: 17 },
+    rain: { label: "RAIN GEAR", art: 5 },
+  };
+  var PIP_OUTFIT_IDS = Object.keys(PIP_OUTFITS);
   var CMP = {
     on: true,
     pg: "apps0",
@@ -11977,6 +11989,10 @@
     sit: -1,
     pokes: [],
     sqT: -9,
+    outfit: "auto",
+    playAt: 8,
+    trickAt: -9,
+    trick: "",
   };
   (function () {
     try {
@@ -11985,6 +12001,8 @@
       );
       if (o) {
         CMP.on = o.on !== false;
+        if (Object.prototype.hasOwnProperty.call(PIP_OUTFITS, o.outfit))
+          CMP.outfit = o.outfit;
         if (o.pg && activityAllowed(o.pg) && PAGES.includes(o.pg))
           CMP.pg = o.pg;
       }
@@ -12292,6 +12310,10 @@
         CMP.y += (dy / dd) * sp * dt;
       }
     } else if (now > CMP.next) {
+      if (cmpHome() && MOT && now > CMP.playAt) {
+        pipPlay();
+        return;
+      }
       if (now > CMP.visit) cmpDecide(true);
       else {
         var s2 = cmpPickSpot();
@@ -12304,6 +12326,22 @@
     if (cmpHome() && tiltOn && gyro && CMP.st != "move") {
       CMP.x = cl(CMP.x + tlx * 40 * dt, B.x0 + CMP.r, B.x1 - CMP.r);
     }
+  }
+  function pipPlay() {
+    CMP.playAt = now + 11 + Math.random() * 10;
+    CMP.next = now + 1.6;
+    CMP.trickAt = now;
+    var choice = Math.floor(Math.random() * 3);
+    CMP.trick = ["hop", "wiggle", "inspect"][choice];
+    cmpMood(choice == 2 ? "surprised" : "happy", 1.45);
+    if (choice == 2) {
+      CMP.lx = PLANT.x;
+      CMP.ly = gndY(PLANT.x) - 42;
+      CMP.lookT = now;
+      return;
+    }
+    cmpWob(choice == 0 ? 1.8 : 0.9, choice == 1 ? 1.4 : 0);
+    if (choice == 0) cmpFx("spark", CMP.x + 20, CMP.y - CMP.r);
   }
   function cmpHit(fx, fy) {
     return cmpVisible() && Math.hypot(fx - CMP.x, fy - CMP.y) < CMP.r + 16;
@@ -12452,6 +12490,20 @@
     cy +=
       (mv ? -Math.abs(Math.sin(now * 7)) * 9 : 0) +
       (CMP.st == "idle" && !CMP.grab ? Math.sin(now * 2) * 3 : 0);
+    var trickAge = now - CMP.trickAt;
+    if (
+      MOT &&
+      !CMP.grab &&
+      CMP.st == "idle" &&
+      trickAge >= 0 &&
+      trickAge < 1.3
+    ) {
+      var progress = trickAge / 1.3;
+      if (CMP.trick == "hop")
+        cy -= Math.abs(Math.sin(progress * TAU)) * (1 - progress) * 22;
+      if (CMP.trick == "wiggle")
+        cx += Math.sin(progress * TAU * 3) * (1 - progress) * 6;
+    }
     var br = 1 + 0.035 * Math.sin(now * (CMP.st == "sleep" ? 1.1 : 1.8)),
       G = null;
     if (CMP.grab) {
@@ -12740,6 +12792,9 @@
   };
   ST.rows.splice(5, 0, ["COMPANION", "tg", "comp"]);
   ST.rows.splice(6, 0, ["NAME", "nm"]);
+  ST.rows.splice(7, 0, ["COMPANION OUTFIT", "go", "Pip Outfits"]);
+  APPTOP["Pip Outfits"] = 1;
+  APP["Pip Outfits"] = { d: pipWardrobeDraw, up: pipWardrobeUp };
   (function () {
     var s = cmpPickSpot();
     CMP.x = s[0];
@@ -12763,14 +12818,86 @@
   function cmpSave() {
     lsSet(
       "breathe_comp",
-      JSON.stringify({ on: CMP.on, pg: CMP.pg, name: CNAME }),
+      JSON.stringify({
+        on: CMP.on,
+        pg: CMP.pg,
+        name: CNAME,
+        outfit: CMP.outfit,
+      }),
     );
   }
   function cmpBG() {
     return CMP.on ? BG.cur : -1;
   }
+  function pipOutfit() {
+    var art = PIP_OUTFITS[CMP.outfit].art;
+    if (art != null) return art;
+    if (BG.cur == 12 && liveType() == "cloud") return 17;
+    return cmpBG();
+  }
+  function pipWardrobeDraw() {
+    T("COMPANION OUTFIT", C, 100, 30);
+    var cy = 193,
+      R = 42;
+    cmpAccBack(C, cy, R);
+    x.fillStyle = "#d41224";
+    circ(C, cy, R);
+    x.fill();
+    x.fillStyle = "#fff";
+    circ(C - 13, cy - 5, 4);
+    x.fill();
+    circ(C + 13, cy - 5, 4);
+    x.fill();
+    x.strokeStyle = "#fff";
+    x.lineWidth = 2;
+    x.beginPath();
+    x.arc(C, cy + 6, 8, 0.25, Math.PI - 0.25);
+    x.stroke();
+    cmpAccFront(C, cy, R, [
+      [C - 13, cy - 5],
+      [C + 13, cy - 5],
+    ]);
+    for (var i = 0; i < PIP_OUTFIT_IDS.length; i++) {
+      var id = PIP_OUTFIT_IDS[i];
+      pill(
+        i % 2 ? 410 : 190,
+        295 + Math.floor(i / 2) * 58,
+        196,
+        44,
+        PIP_OUTFITS[id].label,
+        CMP.outfit == id,
+      );
+    }
+    T("AUTO MATCHES THE BACKGROUND", C, 535, 16, "rgba(255,255,255,.55)");
+  }
+  function pipWardrobeUp(p, d) {
+    if (d.moved) return;
+    var index = PIP_OUTFIT_IDS.findIndex(function (_, i) {
+      return inBox(p, i % 2 ? 410 : 190, 295 + Math.floor(i / 2) * 58, 196, 44);
+    });
+    if (index < 0) return;
+    CMP.outfit = PIP_OUTFIT_IDS[index];
+    cmpSave();
+    tone(820, 0.06, 0.08, "triangle", 1050);
+  }
   function cmpAccBack(cx, cy, R) {
-    var b = cmpBG();
+    var b = pipOutfit();
+    if (b == 13) {
+      x.fillStyle = "rgba(188,232,255,.68)";
+      for (var side = -1; side <= 1; side += 2) {
+        x.beginPath();
+        x.ellipse(
+          cx + side * R * 0.88,
+          cy - R * 0.19,
+          R * 0.38,
+          R * 0.61,
+          side * 0.52,
+          0,
+          TAU,
+        );
+        x.fill();
+      }
+    }
     if (b == 1) {
       x.lineCap = "butt";
       x.lineWidth = R * 0.32;
@@ -12800,7 +12927,11 @@
     }
   }
   function cmpAccFront(cx, cy, R, E) {
-    var b = cmpBG();
+    var b = pipOutfit();
+    if (b >= 13) {
+      pipNewOutfit(b, cx, cy, R);
+      return;
+    }
     if (b < 0) return;
     x.lineCap = "round";
     x.lineJoin = "round";
@@ -13082,15 +13213,93 @@
       x.globalAlpha = 1;
     } else if (b == 11) shades(0, 1, true);
   }
+  function pipNewOutfit(b, cx, cy, R) {
+    x.save();
+    x.translate(cx, cy);
+    x.scale(R, R);
+    x.lineCap = "round";
+    if (b == 13) {
+      x.strokeStyle = "#2c2020";
+      x.lineWidth = 0.09;
+      x.beginPath();
+      x.moveTo(-0.32, -0.81);
+      x.lineTo(-0.54, -1.21);
+      x.moveTo(0.32, -0.81);
+      x.lineTo(0.54, -1.21);
+      x.stroke();
+      x.fillStyle = "#ffd657";
+      for (var side = -1; side <= 1; side += 2) {
+        circ(side * 0.54, -1.21, 0.12);
+        x.fill();
+      }
+      x.beginPath();
+      x.ellipse(0, 0.63, 0.75, 0.17, 0, 0, TAU);
+      x.fill();
+    } else if (b == 14) {
+      x.fillStyle = "#704ac9";
+      x.beginPath();
+      x.moveTo(-0.58, -0.83);
+      x.lineTo(-0.13, -1.58);
+      x.lineTo(0.23, -1.75);
+      x.lineTo(0.56, -0.83);
+      x.closePath();
+      x.fill();
+      rr(-0.8, -0.94, 1.61, 0.19, 0.09);
+      x.fill();
+      x.fillStyle = "#ffda80";
+      x.beginPath();
+      x.moveTo(0, -1.29);
+      x.lineTo(0.1, -1.13);
+      x.lineTo(0, -0.98);
+      x.lineTo(-0.1, -1.13);
+      x.closePath();
+      x.fill();
+    } else if (b == 15) {
+      x.strokeStyle = "#d8edf8";
+      x.lineWidth = 0.11;
+      circ(0, -0.04, 1.03);
+      x.stroke();
+      x.fillStyle = "#25384f";
+      rr(-0.63, 0.69, 1.26, 0.23, 0.1);
+      x.fill();
+      x.strokeStyle = "rgba(173,228,255,.82)";
+      x.lineWidth = 0.1;
+      x.beginPath();
+      x.arc(0, -0.04, 0.86, Math.PI * 1.2, Math.PI * 1.62);
+      x.stroke();
+    } else if (b == 16) {
+      x.fillStyle = "#fff0dc";
+      for (var i = -1; i <= 1; i++) {
+        circ(i * 0.33, -1.13 - (i == 0 ? 0.13 : 0), 0.3);
+        x.fill();
+      }
+      rr(-0.56, -1.16, 1.12, 0.41, 0.06);
+      x.fill();
+      x.fillStyle = "#b68a6c";
+      x.fillRect(-0.55, -0.86, 1.1, 0.07);
+    } else if (b == 17) {
+      x.fillStyle = "#648568";
+      rr(-0.54, -1.22, 1.08, 0.47, 0.14);
+      x.fill();
+      x.fillStyle = "#eac388";
+      rr(-0.78, -0.88, 1.56, 0.17, 0.08);
+      x.fill();
+      x.fillStyle = "#3e624a";
+      x.fillRect(-0.51, -0.94, 1.02, 0.08);
+    }
+    x.restore();
+  }
   function cmpBob() {
-    var b = cmpBG();
+    if (!MOT) return 0;
+    var b = pipOutfit();
+    if (b == 13) return -Math.abs(Math.sin(now * 3)) * 5;
     if (b == 1) return Math.sin(now * 1.6) * 5;
     if (b == 3 || b == 11)
       return Math.abs(Math.sin(now * Math.PI * 2 * 1.1)) * -4;
     return 0;
   }
   function cmpLookUp() {
-    var b = cmpBG();
+    var b = pipOutfit();
     return b == 2 || b == 6 || b == 9;
   }
   // ================= v12: Pip's yard (live sky, ground, house, plant, little life)
