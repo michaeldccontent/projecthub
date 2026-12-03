@@ -757,14 +757,9 @@ a.card:hover {
    18. FOOTER
    ------------------------------------------------------------------------- */
 footer {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  padding: 20px 0;
+  padding: 60px 0 70px;
   font-size: 15px;
   color: var(--muted);
-  background: var(--bg, #000);
 }
 
 footer .wrap {
@@ -773,7 +768,7 @@ footer .wrap {
   justify-content: space-between;
   align-items: center;
   gap: 20px;
-  padding-top: 20px;
+  padding-top: 30px;
   border-top: 1px solid var(--faint);
 }
 
