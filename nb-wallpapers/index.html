@@ -1,10 +1,14 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NB Wallpapers | HobbyHub</title>
 <meta name="description" content="Interactive Neuro-Box wallpapers with moving backgrounds and a touch-reactive red frame.">
+<link rel="canonical" href="https://hobbyhub.dev/nb-wallpapers/">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <style>
 @font-face{font-family:Bebas;src:url("/assets/BebasNeue-Regular.ttf") format("truetype");font-display:swap}
 h1{font-family:Bebas,sans-serif;letter-spacing:.035em}
 .hub-link{display:inline-block;margin-bottom:18px}
+.skip-link{position:fixed;top:12px;left:12px;z-index:3;transform:translateY(-150%);padding:10px 16px;border-radius:8px;background:#fff;color:#000}
+.skip-link:focus{transform:none}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}
 .actions button,.actions a{color:#fff;border:1px solid #d45b69;border-radius:8px;padding:10px 12px;background:#241419;text-decoration:none;font:inherit;cursor:pointer}
 .actions button:hover,.actions a:hover{background:#422029}
@@ -12,7 +16,7 @@ h1{font-family:Bebas,sans-serif;letter-spacing:.035em}
 @media(max-width:640px){.actions{justify-content:center}}
 
 *{box-sizing:border-box}body{margin:0;background:#10090c;color:#fff;font:16px system-ui;display:grid;place-items:center;min-height:100dvh;padding:18px}main{width:min(880px,100%);display:grid;grid-template-columns:1fr auto;align-items:center;gap:28px}h1{font-size:clamp(2rem,6vw,4rem);line-height:1;margin:0}p{line-height:1.5;color:#dac9cf}label{display:block;margin-bottom:6px}select{font:inherit;color:white;background:#241419;border:1px solid #d45b69;border-radius:8px;padding:10px;max-width:100%}.phone{position:relative;width:min(335px,80vw);height:min(65dvh,710px);border-radius:33px;overflow:hidden;background:#000;box-shadow:0 0 38px #6d1e2b77}canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none}#backdrop{pointer-events:none}a{color:#ff9ba8}@media(max-width:640px){main{grid-template-columns:1fr;justify-items:center;gap:16px}.copy{text-align:center}}
-</style><main><div class="copy"><a class="hub-link" href="/#projects">HobbyHub Projects</a><h1>NB Wallpapers</h1><p>Tap or swipe the preview. The frame ripples and the red ball darts away.</p><label for="scene">Background</label><select id="scene"></select>
+</style><body><a class="skip-link" href="#main">Skip to content</a><main id="main" tabindex="-1"><div class="copy"><a class="hub-link" href="/#projects">HobbyHub Projects</a><h1>NB Wallpapers</h1><p>Tap or swipe the preview. The frame ripples and the red ball darts away.</p><label for="scene">Background</label><select id="scene"></select>
 <div class="actions">
   <button id="download-still" type="button">Save still wallpaper</button>
   <a href="NB-Wallpapers.apk" download>Download Android live wallpaper</a>
@@ -697,4 +701,4 @@ document.getElementById("download-still").addEventListener("click",()=>{
  },"image/png");
 });
 requestAnimationFrame(paint);
-</script></html>
+</script></body></html>
