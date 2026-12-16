@@ -29,6 +29,7 @@ Source for **[hobbyhub.dev](https://hobbyhub.dev)**, where I share the apps, gad
 
 - Edit `neuro-box/app/app.js` for app behavior or `neuro-box/app/app.css` for layout. The project landing page is `neuro-box/index.html`.
 - Run `python3 -m http.server 8000` at the repository root and open `http://localhost:8000/neuro-box/app/` for local testing.
+- Run `python3 scripts/check_site.py` to check HTML tag structure, local links and assets, fragment targets, canonical URLs, and the sitemap. GitHub Actions runs this check on pull requests and pushes to `main`.
 - The canvas uses a 600-unit logical width. Update rendering, input coordinates and activity geometry together when changing proportions.
 - Preserve saved-data keys, asset paths and offline support.
 - Check JavaScript syntax and test startup, navigation, activities, saved settings, offline operation, window resizing and mouse/keyboard input.
@@ -38,6 +39,8 @@ Source for **[hobbyhub.dev](https://hobbyhub.dev)**, where I share the apps, gad
 
 1. Make a folder, e.g. `/my-project/`, with an `index.html` that uses `/assets/site.css`.
 2. Add a card for it in the **Projects** grid on `/index.html`.
+3. Add a canonical URL to the page and include it in `sitemap.xml`.
+4. Run `python3 scripts/check_site.py` to verify local links and sitemap entries.
 
 Hosted free on GitHub Pages. No ads, no tracking.
 

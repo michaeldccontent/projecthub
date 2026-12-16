@@ -25,6 +25,7 @@
       name="description"
       content="HobbyHub is where Michael shares the apps, gadgets and experiments he builds — starting with Neuro-Box, a calm place for busy minds."
     />
+    <link rel="canonical" href="https://hobbyhub.dev/" />
 
     <!-- What shows when the link is shared in a text or on social media -->
     <meta property="og:title" content="HobbyHub — things I build for fun" />
@@ -54,6 +55,7 @@
   </head>
 
   <body>
+    <a class="skip-link" href="#main">Skip to content</a>
     <!-- The three red frame lines around the edge of the screen -->
     <div class="frame" aria-hidden="true"><i></i><i></i><i></i></div>
 
@@ -80,7 +82,7 @@
       </div>
     </header>
 
-    <main>
+    <main id="main" tabindex="-1">
       <!-- ====================================================================
          2. HERO
          ==================================================================== -->
@@ -135,7 +137,7 @@
 
             <div>
               <p class="eyebrow">Featured project</p>
-              <h3>The NEURO-BOX App</h3>
+              <h2>The NEURO-BOX App</h2>
 
               <div class="tags">
                 <span class="tag live">Live</span>
@@ -164,10 +166,29 @@
 
       <section id="local-weather" aria-labelledby="local-weather-title">
         <div class="wrap">
-          <div class="hub-weather">
-            <div class="hub-weather-copy">
-              <h2 id="local-weather-title">Weather Desk</h2>
-              <p id="hub-weather-intro">Your local forecast, with a little attitude.</p>
+          <details class="hub-weather">
+            <summary class="hub-weather-summary">
+              <div>
+                <h2 id="local-weather-title">Weather Desk</h2>
+                <p>Open the local forecast when you need it. Location is only used if you choose it.</p>
+              </div>
+              <span class="hub-weather-toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="hub-weather-content">
+              <div class="hub-weather-controls">
+                <button class="btn primary" id="hub-weather-locate" type="button">Use my location</button>
+                <form id="hub-weather-search" role="search" aria-label="Find local weather">
+                  <label for="hub-weather-city">Or choose a city</label>
+                  <div>
+                    <input id="hub-weather-city" type="search" placeholder="City or town" autocomplete="off" required minlength="2" maxlength="80">
+                    <button type="submit">Search</button>
+                  </div>
+                </form>
+                <p id="hub-weather-status" role="status"></p>
+                <div id="hub-weather-choices" hidden></div>
+                <button class="btn ghost" id="hub-weather-again" type="button" hidden>Roast My Weather</button>
+                <a class="hub-weather-link" href="/weather-desk/">Open the full Weather Desk</a>
+              </div>
               <div id="hub-weather-data" hidden>
                 <p id="hub-weather-place"></p>
                 <p id="hub-weather-reading"></p>
@@ -175,22 +196,9 @@
                 <p id="hub-weather-alert" role="status" hidden></p>
                 <p id="hub-weather-take" aria-live="polite"></p>
               </div>
+              <p class="hub-weather-source">Forecast data from <a href="https://open-meteo.com/">Open-Meteo</a></p>
             </div>
-            <div class="hub-weather-controls">
-              <button class="btn primary" id="hub-weather-locate" type="button">Use my location</button>
-              <form id="hub-weather-search" role="search" aria-label="Find local weather">
-                <label for="hub-weather-city">Or choose a city</label>
-                <div>
-                  <input id="hub-weather-city" type="search" placeholder="City or town" autocomplete="off" required minlength="2" maxlength="80">
-                  <button type="submit">Search</button>
-                </div>
-              </form>
-              <p id="hub-weather-status" role="status"></p>
-              <div id="hub-weather-choices" hidden></div>
-              <button class="btn ghost" id="hub-weather-again" type="button" hidden>Roast My Weather</button>
-            </div>
-            <p class="hub-weather-source">Forecast data from <a href="https://open-meteo.com/">Open-Meteo</a></p>
-          </div>
+          </details>
         </div>
       </section>
 
@@ -323,7 +331,7 @@
     </footer>
 
     <!-- Brings Pip to life -->
-    <script src="/assets/pip.js"></script>
+    <script src="/assets/pip.js" defer></script>
     <script src="/assets/weather-core.js" defer></script>
     <script src="/assets/hub-weather.js" defer></script>
   </body>

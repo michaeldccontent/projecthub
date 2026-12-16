@@ -34,8 +34,8 @@
       find("place").textContent = place.name;
       find("reading").textContent = fmt(data.current.temperature_2m) + " · " + info(current.weather_code)[0];
       find("range").textContent = "Today · High " + fmt(data.daily.temperature_2m_max[0]) + " · Low " + fmt(data.daily.temperature_2m_min[0]);
-      find("intro").hidden = true;
       find("data").hidden = false;
+      find("data").parentElement.classList.add("has-forecast");
       find("alert").hidden = true;
       find("take").hidden = true;
       again.hidden = true;

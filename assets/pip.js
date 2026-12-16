@@ -48,12 +48,15 @@
   const pixelRatio = Math.min(3, window.devicePixelRatio || 1);
   const reduceMotion =
     window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let frameHandle = null;
+  let isOnScreen = !("IntersectionObserver" in window);
 
   // Match the canvas resolution to its size on screen so he stays sharp.
   function resizeCanvas() {
     const rect = canvas.getBoundingClientRect();
     canvas.width = Math.round(rect.width * pixelRatio);
     canvas.height = Math.round(rect.width * pixelRatio);
+    scheduleFrame();
   }
   resizeCanvas();
   window.addEventListener("resize", resizeCanvas);
@@ -158,6 +161,7 @@
         );
         if (distance > 8) pip.grab.moved = true;
       }
+      scheduleFrame();
     },
     { passive: true },
   );
@@ -181,12 +185,14 @@
     };
     pip.squishSpeed += 0.6;
     playTone(620, 0.05, 0.04, 700);
+    scheduleFrame();
   });
 
   // Letting go
   function release() {
     const grab = pip.grab;
     pip.grab = null;
+    scheduleFrame();
     if (!grab) return;
 
     const wasHeld = time - grab.startTime > SETTINGS.holdTime;
@@ -230,6 +236,7 @@
       setMood("happy", 2.5);
       for (let i = 0; i < 5; i++) addEffect("heart");
     }
+    scheduleFrame();
   }
 
   // --------------------------------------------------------------------------
@@ -597,14 +604,63 @@
   // --------------------------------------------------------------------------
   // Start the animation loop
   // --------------------------------------------------------------------------
+  function isAnimating() {
+    return (
+      Boolean(pip.grab) ||
+      pip.effects.length > 0 ||
+      Math.abs(pip.squish) > 0.005 ||
+      Math.abs(pip.squishSpeed) > 0.01 ||
+      Math.abs(pip.jiggle) > 0.005 ||
+      Math.abs(pip.jiggleSpeed) > 0.01 ||
+      (Boolean(pip.mood) && time < pip.moodUntil)
+    );
+  }
+
+  function scheduleFrame() {
+    if (frameHandle === null && !document.hidden && isOnScreen) {
+      frameHandle = requestAnimationFrame(frame);
+    }
+  }
+
+  function pauseFrame() {
+    if (frameHandle !== null) {
+      cancelAnimationFrame(frameHandle);
+      frameHandle = null;
+    }
+  }
+
   function frame(now) {
+    frameHandle = null;
     const dt = Math.min(0.05, (now - lastFrame) / 1000); // cap big jumps (e.g. after switching tabs)
     lastFrame = now;
     time += dt;
 
     update(dt);
     draw();
-    requestAnimationFrame(frame);
+    if (!reduceMotion || isAnimating()) scheduleFrame();
   }
-  requestAnimationFrame(frame);
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      pauseFrame();
+    } else {
+      lastFrame = performance.now();
+      scheduleFrame();
+    }
+  });
+
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      isOnScreen = entry.isIntersecting;
+      if (isOnScreen) {
+        lastFrame = performance.now();
+        scheduleFrame();
+      } else {
+        pauseFrame();
+      }
+    });
+    observer.observe(canvas);
+  }
+
+  scheduleFrame();
 })();
